@@ -106,6 +106,7 @@ function cartaoServico(s) {
   </button>`;
 }
 
+const semAcento = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const SINONIMOS = {
   'cachorro': 'animal', 'gato': 'animal', 'pet': 'animal', 'vacina': 'veterinário',
   'carteira': 'pescador', 'defeso': 'pesca', 'muda': 'sementes', 'ração': 'animal',
@@ -113,18 +114,18 @@ const SINONIMOS = {
   'peixe': 'pesca', 'barco': 'pesca', 'feira': 'agricultura', 'maltratar': 'maus-tratos'
 };
 function listaServicos() {
-  const termo = termoBusca.trim().toLowerCase();
+  const termo = semAcento(termoBusca.trim());
   const daArea = servicos.filter(s => !filtroSetor || s.setor_id === filtroSetor);
   if (!termo) return gradeServicos(daArea);
-  let achados = daArea.filter(s => s.nome.toLowerCase().includes(termo));
+  let achados = daArea.filter(s => semAcento(s.nome).includes(termo));
   if (!achados.length) {
     let oficial = termo;
     for (const [popular, alvo] of Object.entries(SINONIMOS))
       if (termo.includes(popular)) oficial = alvo;
     achados = daArea.filter(s =>
-      s.nome.toLowerCase().includes(oficial) ||
-      (INFO_SETORES[s.setor_id]?.nome || '').toLowerCase() === oficial ||
-      descricaoServico(s).toLowerCase().includes(oficial));
+      semAcento(s.nome).includes(semAcento(oficial)) ||
+      semAcento(INFO_SETORES[s.setor_id]?.nome || '') === semAcento(oficial) ||
+      semAcento(descricaoServico(s)).includes(semAcento(oficial)));
   }
   if (!achados.length) return `<p class="vazio">Nenhum serviço encontrado para “${h(termoBusca)}”.
     Tente outra palavra — por exemplo: castração, cachorro, sementes, trator ou pescador.</p>`;
@@ -134,18 +135,18 @@ function gradeServicos(lista) {
   return `<div class="servicos-lista">${lista.map(cartaoServico).join('')}</div>`;
 }
 function contarResultados() {
-  const termo = termoBusca.trim().toLowerCase();
+  const termo = semAcento(termoBusca.trim());
   const daArea = servicos.filter(s => !filtroSetor || s.setor_id === filtroSetor);
   if (!termo) return daArea.length;
-  let n = daArea.filter(s => s.nome.toLowerCase().includes(termo)).length;
+  let n = daArea.filter(s => semAcento(s.nome).includes(termo)).length;
   if (n) return n;
   let oficial = termo;
   for (const [popular, alvo] of Object.entries(SINONIMOS))
     if (termo.includes(popular)) oficial = alvo;
   return daArea.filter(s =>
-    s.nome.toLowerCase().includes(oficial) ||
-    (INFO_SETORES[s.setor_id]?.nome || '').toLowerCase() === oficial ||
-    descricaoServico(s).toLowerCase().includes(oficial)).length;
+    semAcento(s.nome).includes(semAcento(oficial)) ||
+    semAcento(INFO_SETORES[s.setor_id]?.nome || '') === semAcento(oficial) ||
+    semAcento(descricaoServico(s)).includes(semAcento(oficial))).length;
 }
 
 function abrirServico(id) {
