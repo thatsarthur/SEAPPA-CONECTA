@@ -5,6 +5,8 @@
 <title>SEAPPA Conecta: Painel</title><link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+  <a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a>
+</header>
 <header><b>SEAPPA Conecta, painel interno</b><nav><a href="#" id="sair">Sair</a></nav></header>
 <main id="app">Carregando…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -75,7 +77,6 @@ async function detalhe(id) {
 
 $('#sair').onclick = async e => { e.preventDefault(); await db.auth.signOut(); location.reload(); };
 carregar().catch(() => { app.innerHTML = '<p class="erro">Não foi possível carregar o painel. Verifique a configuração do Supabase.</p>'; });
-  <a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a>
 </script>
 </body>
 </html>
