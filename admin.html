@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEAPPA Conecta: Painel</title><link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header><b>SEAPPA Conecta, painel interno</b><nav><a href="#" id="sair">Sair</a></nav></header>
+<main id="app">Carregando…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="comum.js"></script>
+<script>
+let eu, lista = [], equipe = [], servicos = [], filtro = {};
+const nomeDe = (l, id) => l.find(x => x.id === id)?.nome || '';
+const opcoes = (itens, atual, vazio) => `<option value="">${vazio}</option>` +
+  itens.map(([v, t]) => `<option value="${h(v)}" ${v === atual ? 'selected' : ''}>${h(t)}</option>`).join('');
+
+async function carregar() {
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return telaLogin(carregar, false);
+  eu = await q(db.from('perfis').select('*').eq('id', user.id).single());
+  if (eu.papel === 'cidadao' || !eu.ativo) { app.innerHTML = '<p class="erro">Sua conta não tem acesso ao painel.</p>'; return; }
+  // Busca em blocos para os indicadores não pararem no limite de 1000 linhas
+  lista = [];
+  for (let i = 0; ; i += 1000) {
+    const bloco = await q(db.from('solicitacoes').select('*').order('criado_em', { ascending: false }).range(i, i + 999));
+    lista.push(...bloco);
+    if (bloco.length < 1000) break;
+  }
+  equipe = await q(db.from('perfis').select('id,nome,papel').neq('papel', 'cidadao'));
+  servicos = await q(db.from('servicos').select('*'));
+  painel();
+}
+
+function painel() {
+  const f = filtro;
+  const v = lista.filter(s => (!f.setor || s.setor_id === f.setor) && (!f.servico || s.servico_id === f.servico)
+    && (!f.status || s.status === f.status) && (!f.com || s.comunidade.toLowerCase().includes(f.com.toLowerCase()))
+    && (!f.de || new Date(s.criado_em) >= new Date(f.de + 'T00:00')) && (!f.ate || new Date(s.criado_em) <= new Date(f.ate + 'T23:59:59')));
+  app.innerHTML = `<div class="numeros"><div><b>${v.length}</b>Total</div>${STATUS.map(t => `<div><b>${v.filter(s => s.status === t).length}</b>${t}</div>`).join('')}</div>
+  <form id="filtros" class="filtros">
+    <select name="setor">${opcoes([['agricultura','Agricultura'],['pesca','Pesca'],['animal','Proteção Animal']], f.setor, 'Todos os setores')}</select>
+    <select name="servico">${opcoes(servicos.map(s => [s.id, s.nome]), f.servico, 'Todos os serviços')}</select>
+    <select name="status">${opcoes(STATUS.map(s => [s, s]), f.status, 'Todos os status')}</select>
+    ${campo('com','Comunidade',`value="${h(f.com)}"`)}${campo('de','De',`type="date" value="${h(f.de)}"`)}${campo('ate','Até',`type="date" value="${h(f.ate)}"`)}
+  </form>
+  <div class="rolagem"><table><tr>${['Protocolo','Data','Solicitante','Setor','Serviço','Comunidade','Status','Responsável'].map(c => `<th>${c}</th>`).join('')}</tr>
+  ${v.map(s => `<tr><td><button class="link" data-id="${s.id}">${s.protocolo}</button></td><td>${data(s.criado_em)}</td><td>${h(s.nome || 'Anônimo')}</td>
+    <td>${s.setor_id}</td><td>${h(nomeDe(servicos, s.servico_id))}</td><td>${h(s.comunidade)}</td><td>${s.status}</td><td>${h(nomeDe(equipe, s.responsavel_id))}</td></tr>`).join('') || '<tr><td colspan="8">Nenhuma solicitação encontrada.</td></tr>'}
+  </table></div>`;
+  $('#filtros').onchange = e => { filtro = Object.fromEntries(new FormData(e.currentTarget)); painel(); };
+  app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => detalhe(b.dataset.id).catch(x => alert(x.message)));
+}
+
+async function detalhe(id) {
+  const s = await q(db.from('solicitacoes').select('*').eq('id', id).single());
+  const hist = await q(db.from('historico').select('*').eq('solicitacao_id', id).order('id'));
+  const edita = eu.papel !== 'gestor';
+  app.innerHTML = `<button class="link" id="voltar">Voltar à lista</button><h1>${s.protocolo}</h1>
+  <p>${h(nomeDe(servicos, s.servico_id))}<br>${h(s.nome || 'Anônimo')} ${h(s.telefone)} ${h(s.email)} ${s.cpf ? 'CPF ' + h(s.cpf) : ''}<br>
+  ${h(s.comunidade)}, ${h(s.endereco)}</p><p class="texto">${h(s.descricao)}</p>
+  ${edita ? `<form id="f"><label>Status<select name="status">${STATUS.map(t => `<option ${t === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label>Responsável<select name="responsavel_id">${opcoes(equipe.map(p => [p.id, p.nome]), s.responsavel_id, 'Sem responsável')}</select></label>
+    <label>Registro<textarea name="texto" rows="3" maxlength="4000"></textarea></label>
+    <label>Tipo do registro<select name="tipo"><option value="observacao">Observação interna</option><option value="providencia">Providência (visível ao cidadão)</option></select></label>
+    <p id="aviso" role="alert"></p><button>Salvar</button></form>` : ''}
+  <h2>Histórico</h2><ul>${hist.map(x => `<li>${data(x.criado_em)}, ${h(nomeDe(equipe, x.autor_id) || 'Sistema/cidadão')}: ${h(x.texto)} ${x.publico ? '(público)' : '(interno)'}</li>`).join('')}</ul>`;
+  $('#voltar').onclick = () => carregar();
+  if (edita) aoEnviar($('#f'), async d => {
+    await q(db.from('solicitacoes').update({ status: d.status, responsavel_id: d.responsavel_id || null }).eq('id', id).select().single());
+    if (d.texto.trim()) await q(db.from('historico').insert({ solicitacao_id: id, tipo: d.tipo, texto: d.texto.trim(), publico: d.tipo === 'providencia' }));
+    await detalhe(id);
+  });
+}
+
+$('#sair').onclick = async e => { e.preventDefault(); await db.auth.signOut(); location.reload(); };
+carregar().catch(() => { app.innerHTML = '<p class="erro">Não foi possível carregar o painel. Verifique a configuração do Supabase.</p>'; });
+</script>
+</body>
+</html>
