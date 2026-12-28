@@ -471,3 +471,8 @@ main{padding-top:1.6rem}
 /* Logo SEAPPA Conecta */
 .logo-conecta img{height:3.4rem;width:auto;max-width:min(19rem,62vw);object-fit:contain;display:block}
 @media(max-width:640px){.logo-conecta img{height:2.7rem}}
+.busca-retorno{
+  position:relative;z-index:1;margin:.9rem 0 0;color:#fff;font-weight:750;
+  min-height:1.4em;
+}
+.busca-retorno:empty{margin:0;min-height:0}

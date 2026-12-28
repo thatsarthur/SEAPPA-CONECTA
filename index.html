@@ -113,17 +113,39 @@ const SINONIMOS = {
   'peixe': 'pesca', 'barco': 'pesca', 'feira': 'agricultura', 'maltratar': 'maus-tratos'
 };
 function listaServicos() {
-  let termo = termoBusca.trim().toLowerCase();
-  for (const [popular, oficial] of Object.entries(SINONIMOS))
-    if (termo.includes(popular)) termo = oficial;
-  const visiveis = servicos.filter(s =>
-    (!filtroSetor || s.setor_id === filtroSetor) &&
-    (!termo || s.nome.toLowerCase().includes(termo) ||
-      (INFO_SETORES[s.setor_id]?.nome || '').toLowerCase().includes(termo) ||
-      descricaoServico(s).toLowerCase().includes(termo)));
-  if (!visiveis.length) return `<p class="vazio">Nenhum serviço encontrado para “${h(termoBusca)}”.
-    Tente outra palavra, como “castração”, “sementes” ou “pescador”.</p>`;
-  return `<div class="servicos-lista">${visiveis.map(cartaoServico).join('')}</div>`;
+  const termo = termoBusca.trim().toLowerCase();
+  const daArea = servicos.filter(s => !filtroSetor || s.setor_id === filtroSetor);
+  if (!termo) return gradeServicos(daArea);
+  let achados = daArea.filter(s => s.nome.toLowerCase().includes(termo));
+  if (!achados.length) {
+    let oficial = termo;
+    for (const [popular, alvo] of Object.entries(SINONIMOS))
+      if (termo.includes(popular)) oficial = alvo;
+    achados = daArea.filter(s =>
+      s.nome.toLowerCase().includes(oficial) ||
+      (INFO_SETORES[s.setor_id]?.nome || '').toLowerCase() === oficial ||
+      descricaoServico(s).toLowerCase().includes(oficial));
+  }
+  if (!achados.length) return `<p class="vazio">Nenhum serviço encontrado para “${h(termoBusca)}”.
+    Tente outra palavra — por exemplo: castração, cachorro, sementes, trator ou pescador.</p>`;
+  return gradeServicos(achados);
+}
+function gradeServicos(lista) {
+  return `<div class="servicos-lista">${lista.map(cartaoServico).join('')}</div>`;
+}
+function contarResultados() {
+  const termo = termoBusca.trim().toLowerCase();
+  const daArea = servicos.filter(s => !filtroSetor || s.setor_id === filtroSetor);
+  if (!termo) return daArea.length;
+  let n = daArea.filter(s => s.nome.toLowerCase().includes(termo)).length;
+  if (n) return n;
+  let oficial = termo;
+  for (const [popular, alvo] of Object.entries(SINONIMOS))
+    if (termo.includes(popular)) oficial = alvo;
+  return daArea.filter(s =>
+    s.nome.toLowerCase().includes(oficial) ||
+    (INFO_SETORES[s.setor_id]?.nome || '').toLowerCase() === oficial ||
+    descricaoServico(s).toLowerCase().includes(oficial)).length;
 }
 
 function abrirServico(id) {
@@ -164,6 +186,7 @@ function inicio() {
         aria-label="Buscar serviço">
       <button type="button" id="busca-voz" aria-label="Buscar falando" title="Buscar falando" aria-label="Buscar falando"></button>
     </label>
+    <p id="busca-retorno" class="busca-retorno" role="status" aria-live="polite"></p>
     <div class="chips" role="group" aria-label="Filtrar por área">
       <button type="button" class="chip ativo" data-setor="">Todos os serviços</button>
       ${Object.entries(INFO_SETORES).map(([id, i]) =>
@@ -229,12 +252,26 @@ function inicio() {
       c.classList.toggle('ativo', c.dataset.setor === filtroSetor));
     $('#titulo-servicos').textContent = filtroSetor
       ? 'Serviços de ' + INFO_SETORES[filtroSetor].nome : 'Serviços';
+    const retorno = $('#busca-retorno');
+    if (retorno) {
+      const n = contarResultados();
+      retorno.textContent = termoBusca.trim()
+        ? (n === 1 ? '1 serviço encontrado — veja logo abaixo dos atalhos.'
+           : n + ' serviços encontrados — veja logo abaixo dos atalhos.')
+        : '';
+    }
   };
   const ligarCartoes = () => app.querySelectorAll('[data-servico]').forEach(b =>
     b.onclick = () => abrirServico(b.dataset.servico));
   ligarCartoes();
 
   $('#busca').oninput = e => { termoBusca = e.target.value; atualizar(); };
+  $('#busca').onkeydown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('#titulo-servicos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
   document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
     filtroSetor = c.dataset.setor; atualizar();
   });
