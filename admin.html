@@ -44,13 +44,13 @@ async function painel() {
   const v = lista.filter(s => (!f.setor || s.setor_id === f.setor) && (!f.servico || s.servico_id === f.servico)
     && (!f.status || s.status === f.status) && (!f.com || s.comunidade.toLowerCase().includes(f.com.toLowerCase()))
     && (!f.de || new Date(s.criado_em) >= new Date(f.de + 'T00:00')) && (!f.ate || new Date(s.criado_em) <= new Date(f.ate + 'T23:59:59')));
-  const pendentes = eu.papel === 'administrador'
+  const pendentes = eu.papel === 'admin'
     ? await q(db.from('perfis').select('*').eq('acesso_status', 'pendente').order('nome')) : [];
   app.innerHTML = `${pendentes.length ? `<section><h2>Cadastros de servidores aguardando aprovação (${pendentes.length})</h2>
     <div class="rolagem"><table><tr><th>Nome</th><th>Matrícula</th><th>Cargo</th><th>Setor solicitado</th><th>Aprovar como</th><th></th></tr>
     ${pendentes.map(p => `<tr><td>${h(p.nome)}</td><td>${h(p.matricula || '-')}</td><td>${h(p.cargo || '-')}</td>
       <td>${h(p.setor_solicitado || '-')}</td>
-      <td><select id="papel-${p.id}"><option value="servidor">Servidor</option><option value="gestor">Gestor</option><option value="administrador">Administrador</option></select></td>
+      <td><select id="papel-${p.id}"><option value="servidor">Servidor</option><option value="gestor">Gestor</option><option value="admin">Administrador</option></select></td>
       <td><button data-aprovar="${p.id}">Aprovar</button> <button class="link" data-recusar="${p.id}">Recusar</button></td></tr>`).join('')}
     </table></div></section>` : ''}<div class="numeros"><div><b>${v.length}</b>Total</div>${STATUS.map(t => `<div><b>${v.filter(s => s.status === t).length}</b>${t}</div>`).join('')}</div>
   <form id="filtros" class="filtros">
