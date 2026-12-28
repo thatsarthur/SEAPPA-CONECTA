@@ -67,7 +67,7 @@ function consulta() {
 
 async function conta() {
   const { data: { session } } = await db.auth.getSession();
-  if (!session) return telaLogin(conta, true);
+  if (!session) return telaLogin(conta, 'cidadao');
   const n = await q(db.from('notificacoes').select('*').eq('usuario_id', session.user.id).order('id', { ascending: false }));
   app.innerHTML = `<h1>Minhas notificações</h1><ul>${n.map(x => `<li>${data(x.criado_em)}: ${h(x.mensagem)}</li>`).join('') || '<li>Nenhuma notificação ainda.</li>'}</ul><button id="sair">Sair</button>`;
   $('#sair').onclick = async () => { await db.auth.signOut(); location.hash = '#/'; };
