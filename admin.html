@@ -19,9 +19,14 @@ const opcoes = (itens, atual, vazio) => `<option value="">${vazio}</option>` +
 
 async function carregar() {
   const { data: { user } } = await db.auth.getUser();
-  if (!user) return telaLogin(carregar, false);
+  if (!user) return telaLogin(carregar, 'servidor');
   eu = await q(db.from('perfis').select('*').eq('id', user.id).single());
-  if (eu.papel === 'cidadao' || !eu.ativo) { app.innerHTML = '<p class="erro">Sua conta não tem acesso ao painel.</p>'; return; }
+  if (eu.papel === 'cidadao' || !eu.ativo) {
+    app.innerHTML = eu.acesso_status === 'pendente'
+      ? '<h1>Aguardando aprovação</h1><p>Seu cadastro de servidor ainda está aguardando aprovação do administrador. Assim que for aprovado, entre novamente para acessar o painel.</p><p><a href="index.html">Voltar ao portal</a></p>'
+      : '<p class="erro">Sua conta não tem acesso ao painel. Se você é servidor, solicite o cadastro na área do servidor.</p>';
+    return;
+  }
   // Busca em blocos para os indicadores não pararem no limite de 1000 linhas
   lista = [];
   for (let i = 0; ; i += 1000) {
@@ -34,12 +39,20 @@ async function carregar() {
   painel();
 }
 
-function painel() {
+async function painel() {
   const f = filtro;
   const v = lista.filter(s => (!f.setor || s.setor_id === f.setor) && (!f.servico || s.servico_id === f.servico)
     && (!f.status || s.status === f.status) && (!f.com || s.comunidade.toLowerCase().includes(f.com.toLowerCase()))
     && (!f.de || new Date(s.criado_em) >= new Date(f.de + 'T00:00')) && (!f.ate || new Date(s.criado_em) <= new Date(f.ate + 'T23:59:59')));
-  app.innerHTML = `<div class="numeros"><div><b>${v.length}</b>Total</div>${STATUS.map(t => `<div><b>${v.filter(s => s.status === t).length}</b>${t}</div>`).join('')}</div>
+  const pendentes = eu.papel === 'administrador'
+    ? await q(db.from('perfis').select('*').eq('acesso_status', 'pendente').order('nome')) : [];
+  app.innerHTML = `${pendentes.length ? `<section><h2>Cadastros de servidores aguardando aprovação (${pendentes.length})</h2>
+    <div class="rolagem"><table><tr><th>Nome</th><th>Matrícula</th><th>Cargo</th><th>Setor solicitado</th><th>Aprovar como</th><th></th></tr>
+    ${pendentes.map(p => `<tr><td>${h(p.nome)}</td><td>${h(p.matricula || '-')}</td><td>${h(p.cargo || '-')}</td>
+      <td>${h(p.setor_solicitado || '-')}</td>
+      <td><select id="papel-${p.id}"><option value="servidor">Servidor</option><option value="gestor">Gestor</option><option value="administrador">Administrador</option></select></td>
+      <td><button data-aprovar="${p.id}">Aprovar</button> <button class="link" data-recusar="${p.id}">Recusar</button></td></tr>`).join('')}
+    </table></div></section>` : ''}<div class="numeros"><div><b>${v.length}</b>Total</div>${STATUS.map(t => `<div><b>${v.filter(s => s.status === t).length}</b>${t}</div>`).join('')}</div>
   <form id="filtros" class="filtros">
     <select name="setor">${opcoes([['agricultura','Agricultura'],['pesca','Pesca'],['animal','Proteção Animal']], f.setor, 'Todos os setores')}</select>
     <select name="servico">${opcoes(servicos.map(s => [s.id, s.nome]), f.servico, 'Todos os serviços')}</select>
@@ -50,6 +63,17 @@ function painel() {
   ${v.map(s => `<tr><td><button class="link" data-id="${s.id}">${s.protocolo}</button></td><td>${data(s.criado_em)}</td><td>${h(s.nome || 'Anônimo')}</td>
     <td>${s.setor_id}</td><td>${h(nomeDe(servicos, s.servico_id))}</td><td>${h(s.comunidade)}</td><td>${s.status}</td><td>${h(nomeDe(equipe, s.responsavel_id))}</td></tr>`).join('') || '<tr><td colspan="8">Nenhuma solicitação encontrada.</td></tr>'}
   </table></div>`;
+  app.querySelectorAll('[data-aprovar]').forEach(b => b.onclick = async () => {
+    const papel = document.getElementById('papel-' + b.dataset.aprovar).value;
+    const { error } = await db.rpc('aprovar_servidor', { p_id: b.dataset.aprovar, p_papel: papel });
+    if (error) return alert('Não foi possível aprovar: ' + error.message);
+    carregar();
+  });
+  app.querySelectorAll('[data-recusar]').forEach(b => b.onclick = async () => {
+    const { error } = await db.rpc('recusar_servidor', { p_id: b.dataset.recusar });
+    if (error) return alert('Não foi possível recusar: ' + error.message);
+    carregar();
+  });
   $('#filtros').onchange = e => { filtro = Object.fromEntries(new FormData(e.currentTarget)); painel(); };
   app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => detalhe(b.dataset.id).catch(x => alert(x.message)));
 }
