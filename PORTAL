@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEAPPA Conecta</title><link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <span class="logo">Logo Prefeitura</span><span class="logo">Logo SEAPPA</span>
+  <nav><a href="#/">Serviços</a><a href="#/consulta">Acompanhe sua solicitação</a><a href="#/entrar">Entrar</a></nav>
+</header>
+<main id="app">Carregando…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="comum.js"></script>
+<script>
+let servicos = [];
+const SETORES = { agricultura: '🌱 Agricultura', pesca: '🎣 Pesca', animal: '🐾 Proteção Animal' };
+
+function inicio() {
+  app.innerHTML = `<section class="hero"><h1>SEAPPA CONECTA — A Secretaria mais perto de você.</h1>
+    <p>Um canal direto entre a Secretaria e a população. Solicite serviços, registre demandas e acompanhe seus atendimentos.</p></section>
+    <div class="grade">${Object.entries(SETORES).map(([id, nome]) => `<section class="${id}"><h2>${nome}</h2>
+    ${servicos.filter(s => s.setor_id === id).map(s => `<a href="#/novo/${s.id}">${h(s.nome)}</a>`).join('')}</section>`).join('')}</div>`;
+}
+
+function formulario(id) {
+  const s = servicos.find(x => x.id === id);
+  if (!s) return inicio();
+  const cad = id.startsWith('cad_');
+  app.innerHTML = `<h1>${h(s.nome)}</h1><form id="f">
+    ${s.anonimo ? '<label class="linha"><input type="checkbox" name="anonimo" id="anon">Fazer denúncia anônima</label>' : ''}
+    <fieldset id="ident">${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
+    ${cad ? campo('cpf','CPF','required inputmode="numeric"') : ''}
+    ${campo('telefone','Telefone com DDD','required type="tel"')}${campo('email','E-mail (opcional)','type="email"')}</fieldset>
+    ${campo('comunidade','Comunidade ou localidade','required maxlength="120"')}
+    ${campo('endereco', s.setor_id === 'animal' ? 'Local da ocorrência e ponto de referência' : 'Endereço ou localização','required maxlength="300"')}
+    <label>Descrição detalhada<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>
+    <p class="nota">Seus dados são usados somente para este atendimento (LGPD).</p>
+    <p id="aviso" role="alert"></p><button>Enviar solicitação</button></form>`;
+  // Fieldset desativado não é validado nem enviado
+  if (s.anonimo) $('#anon').onchange = e => { $('#ident').disabled = $('#ident').hidden = e.target.checked; };
+  aoEnviar($('#f'), async d => {
+    d.servico = id; d.anonimo = !!d.anonimo; d.telefone = dig(d.telefone); d.cpf = dig(d.cpf);
+    if (cad && !cpfValido(d.cpf)) throw Error('CPF inválido.');
+    if (!d.anonimo && !/^\d{10,11}$/.test(d.telefone)) throw Error('Informe o telefone com DDD.');
+    const r = await q(db.rpc('registrar', { p: d }));
+    app.innerHTML = `<section class="hero"><h1>Solicitação recebida</h1><p>Anote ou fotografe estes dados. O código não será mostrado novamente.</p></section>
+      <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p><p>Código privado de consulta</p><p class="codigo">${h(r.codigo)}</p>
+      <p>Registrada em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
+  });
+}
+
+function consulta() {
+  app.innerHTML = `<h1>Acompanhe sua solicitação</h1><form id="f">${campo('p','Número do protocolo','required placeholder="SEP-2026-00001"')}
+    ${campo('c','Código privado','required autocomplete="off"')}<p id="aviso" role="alert"></p><button>Consultar</button></form><div id="r"></div>`;
+  aoEnviar($('#f'), async d => {
+    $('#r').innerHTML = '';
+    const r = await q(db.rpc('consultar', { p_protocolo: d.p, p_codigo: d.c }));
+    if (!r) throw Error('Protocolo ou código não conferem.');
+    aviso('', false);
+    $('#r').innerHTML = `<h2>${h(r.status)}</h2><p><b>${h(r.protocolo)}</b>: ${h(r.tipo)}<br>Setor: ${h(r.setor)}<br>
+      Aberta em ${data(r.aberta)}<br>Última atualização em ${data(r.atualizada)}</p>
+      <ul>${r.historico.map(x => `<li>${data(x.em)}: ${h(x.texto)}</li>`).join('')}</ul>`;
+  });
+}
+
+async function conta() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return telaLogin(conta, true);
+  const n = await q(db.from('notificacoes').select('*').eq('usuario_id', session.user.id).order('id', { ascending: false }));
+  app.innerHTML = `<h1>Minhas notificações</h1><ul>${n.map(x => `<li>${data(x.criado_em)}: ${h(x.mensagem)}</li>`).join('') || '<li>Nenhuma notificação ainda.</li>'}</ul><button id="sair">Sair</button>`;
+  $('#sair').onclick = async () => { await db.auth.signOut(); location.hash = '#/'; };
+}
+
+async function rota() {
+  const [, pagina, id] = location.hash.split('/');
+  try {
+    if (!servicos.length) servicos = await q(db.from('servicos').select('*'));
+    if (pagina === 'novo') formulario(id);
+    else if (pagina === 'consulta') consulta();
+    else if (pagina === 'entrar') await conta();
+    else inicio();
+  } catch { app.innerHTML = '<p class="erro">Não foi possível carregar. Verifique a conexão e a configuração do Supabase.</p>'; }
+}
+onhashchange = rota; rota();
+</script>
+</body>
+</html>
