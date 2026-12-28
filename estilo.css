@@ -418,7 +418,7 @@ main{padding-top:1.6rem}
 .hero-portal{
   background:
     linear-gradient(100deg,rgba(10,44,92,.94) 8%,rgba(18,58,125,.82) 48%,rgba(11,95,165,.45) 100%),
-    url("img/banner-seappa.webp") center/cover no-repeat;
+    url("banner-seappa.webp") center/cover no-repeat;
   text-align:left;padding:clamp(2.6rem,6vw,4.4rem);
 }
 .hero-portal h1{margin-left:0;max-width:20ch}
@@ -467,3 +467,7 @@ main{padding-top:1.6rem}
   .atalhos{grid-template-columns:1fr 1fr}
   .area-foto{height:9.5rem}
 }
+
+/* Logo SEAPPA Conecta */
+.logo-conecta img{height:3.4rem;width:auto;max-width:min(19rem,62vw);object-fit:contain;display:block}
+@media(max-width:640px){.logo-conecta img{height:2.7rem}}

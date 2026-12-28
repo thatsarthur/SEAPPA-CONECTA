@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta</title><link rel="stylesheet" href="estilo.css?v=4">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 <div class="barra-topo">
@@ -15,7 +15,7 @@
   </span>
 </div>
 <header>
-  <span class="logo logo-goiana"><img src="logo-goiana.png" alt="Prefeitura de Goiana — Crescendo juntos, cuidando da gente"></span><span class="logo logo-seappa"><img src="logo-seappa.png" alt="SEAPPA — Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal"></span>
+  <a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a>
   <nav><a href="#/">Serviços</a><a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a></nav>
 </header>
 <main id="app">Carregando…</main>
@@ -131,7 +131,7 @@ function abrirServico(id) {
   if (!s) return;
   const info = INFO_SETORES[s.setor_id] || { icone: '📌', nome: s.setor_id, cor: 'azul' };
   $('#modal-conteudo').innerHTML = `
-    <img class="modal-foto" src="img/${s.setor_id === 'animal' ? 'protecao-animal' : s.setor_id}.webp" alt="">
+    <img class="modal-foto" src="${s.setor_id === 'animal' ? 'protecao-animal' : s.setor_id}.webp" alt="">
     <p class="modal-setor">${info.nome}</p>
     <h2 id="modal-titulo">${h(s.nome)}</h2>
     <p>${descricaoServico(s)}</p>
@@ -186,7 +186,7 @@ function inicio() {
   <div class="areas">
     ${Object.entries(INFO_SETORES).map(([id, i]) => `
       <button type="button" class="area-card cor-${i.cor}" data-area="${id}">
-        <img class="area-foto" src="img/${id === 'animal' ? 'protecao-animal' : id}.webp" alt="" loading="lazy"><span class="area-icone" aria-hidden="true">${icone(i.icone)}</span>
+        <img class="area-foto" src="${id === 'animal' ? 'protecao-animal' : id}.webp" alt="" loading="lazy"><span class="area-icone" aria-hidden="true">${icone(i.icone)}</span>
         <b>${i.nome}</b><small>${i.resumo}</small>
         <span class="area-qtd">${servicos.filter(s => s.setor_id === id).length} serviços</span>
         <span class="area-link">Ver serviços ›</span>
