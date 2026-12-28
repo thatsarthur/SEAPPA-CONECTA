@@ -240,3 +240,175 @@ li{margin:.35rem 0}
   .logo-goiana img{height:42px}
   .logo-seappa img{height:48px;width:48px}
 }
+
+/* ===== Portal no estilo de portal municipal de serviços ===== */
+.barra-topo{
+  display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;
+  background:var(--navy);color:#dcecfb;
+  padding:.35rem clamp(1rem,4vw,2.5rem);font-size:.82rem;font-weight:650;
+}
+.acessibilidade{display:flex;gap:.3rem}
+.acessibilidade button{
+  padding:.15rem .55rem;font-size:.8rem;border-radius:8px;
+  background:rgba(255,255,255,.14);color:#fff;box-shadow:none;
+}
+.acessibilidade button:hover{background:rgba(255,255,255,.28);transform:none}
+header{background:var(--superficie);color:var(--texto);box-shadow:var(--sombra-suave)}
+nav a{color:var(--texto)}
+nav a:hover{background:var(--ciano-claro);color:var(--navy)}
+nav a:last-child{background:var(--azul);color:#fff}
+.hero-portal{padding-bottom:clamp(2rem,5vw,3.4rem)}
+.busca-grande{
+  display:flex;align-items:center;gap:.7rem;
+  max-width:44rem;margin:1.6rem auto 0;position:relative;z-index:1;
+  background:#fff;border-radius:999px;padding:.45rem .45rem .45rem 1.3rem;
+  box-shadow:0 14px 34px rgba(4,30,51,.28);text-align:left;
+}
+.busca-grande span{font-size:1.25rem}
+.busca-grande input{
+  border:0;padding:.65rem .4rem;font-size:1.05rem;background:transparent;color:#10243e;
+}
+.busca-grande input:focus{box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1.1rem;position:relative;z-index:1}
+.chip{
+  background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);
+  padding:.5rem 1.05rem;font-size:.92rem;box-shadow:none;
+}
+.chip:hover{background:rgba(255,255,255,.28)}
+.chip.ativo{background:var(--destaque);border-color:var(--destaque);color:var(--navy)}
+.atalhos{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr));
+  gap:1rem;margin-top:1.4rem;
+}
+.atalhos a,.atalhos button{
+  display:grid;gap:.15rem;text-align:left;text-decoration:none;
+  background:var(--superficie);color:var(--texto);
+  border:1px solid var(--borda);border-radius:18px;padding:1.05rem 1.1rem;
+  box-shadow:var(--sombra-suave);font:inherit;cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.atalhos a:hover,.atalhos button:hover{transform:translateY(-3px);box-shadow:var(--sombra);filter:none}
+.atalhos span{font-size:1.55rem}
+.atalhos b{font-size:1rem}
+.atalhos small{color:var(--texto-suave)}
+.titulo-secao{margin:2.2rem 0 1rem;font-size:1.45rem}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.2rem}
+.area-card{
+  display:grid;gap:.45rem;text-align:left;justify-items:start;
+  border:0;border-radius:24px;padding:1.6rem;color:#fff;cursor:pointer;font:inherit;
+  box-shadow:var(--sombra-suave);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.area-card:hover{transform:translateY(-4px);box-shadow:var(--sombra);filter:none}
+.area-card b{font-size:1.35rem}
+.area-card small{opacity:.92;font-size:.96rem;line-height:1.5}
+.area-icone{
+  font-size:1.9rem;background:rgba(255,255,255,.20);
+  width:3.6rem;height:3.6rem;border-radius:18px;display:grid;place-items:center;
+}
+.area-link{font-weight:800;margin-top:.4rem}
+.cor-verde{background:linear-gradient(150deg,#1d9e4b,#0b6e35)}
+.cor-azul{background:linear-gradient(150deg,#0090d8,#174ea6)}
+.cor-amarelo{background:linear-gradient(150deg,#f5a800,#d97706)}
+.servicos-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem}
+.servico-card{
+  display:flex;align-items:center;gap:1rem;text-align:left;width:100%;
+  background:var(--superficie);color:var(--texto);
+  border:1px solid var(--borda);border-left:7px solid var(--azul);
+  border-radius:18px;padding:1rem 1.1rem;cursor:pointer;font:inherit;
+  box-shadow:var(--sombra-suave);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.servico-card.cor-verde{border-left-color:#1d9e4b;background:var(--superficie)}
+.servico-card.cor-amarelo{border-left-color:#f5a800;background:var(--superficie)}
+.servico-card:hover{transform:translateY(-2px);box-shadow:var(--sombra);filter:none}
+.servico-icone{
+  font-size:1.5rem;flex:0 0 auto;width:3.1rem;height:3.1rem;
+  border-radius:14px;display:grid;place-items:center;background:var(--ciano-claro);
+}
+.cor-verde .servico-icone{background:#dcf3e4}
+.cor-amarelo .servico-icone{background:#fdf0d3}
+.servico-texto{display:grid;flex:1}
+.servico-texto b{font-size:1.02rem;line-height:1.35}
+.servico-texto small{color:var(--texto-suave);font-weight:650}
+.servico-seta{font-size:1.7rem;color:var(--azul);font-weight:800}
+.vazio{
+  background:var(--superficie);border:1.5px dashed var(--borda);
+  border-radius:18px;padding:1.4rem;color:var(--texto-suave);text-align:center;
+}
+.como-funciona{
+  margin-top:2.6rem;background:var(--superficie);border:1px solid var(--borda);
+  border-radius:24px;padding:clamp(1.3rem,3vw,2rem);box-shadow:var(--sombra-suave);
+}
+.como-funciona>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1.2rem}
+.como-funciona p{margin:0;color:var(--texto-suave)}
+.como-funciona b{color:var(--texto)}
+.rodape{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem;
+  background:var(--navy);color:#dcecfb;
+  padding:2.2rem clamp(1rem,4vw,2.5rem);
+}
+.rodape a{color:#fff;font-weight:650}
+.rodape .nota{color:#a9c6e8}
+.modal{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  background:rgba(4,25,45,.62);padding:1rem;
+}
+.modal[hidden]{display:none}
+.modal-caixa{
+  position:relative;background:var(--superficie);color:var(--texto);
+  width:min(34rem,100%);max-height:92vh;overflow:auto;
+  border-radius:26px;padding:1.6rem;box-shadow:var(--sombra);
+}
+.modal-fechar{
+  position:absolute;right:1rem;top:1rem;width:2.5rem;height:2.5rem;
+  padding:0;border-radius:50%;font-size:1.4rem;line-height:1;
+  background:var(--ciano-claro);color:var(--navy);box-shadow:none;
+}
+.modal-topo{
+  height:7.5rem;border-radius:18px;display:grid;place-items:center;
+  font-size:3.2rem;margin-bottom:1.1rem;
+}
+.modal-setor{margin:0;color:var(--texto-suave);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+.modal-caixa h2{margin:.25rem 0 .6rem;font-size:1.55rem}
+.modal-passos{color:var(--texto-suave)}
+.botao-grande{
+  display:block;text-align:center;text-decoration:none;font-weight:850;
+  background:linear-gradient(120deg,var(--azul-vivo),var(--ciano));
+  color:#fff;border-radius:999px;padding:1rem 1.4rem;margin-top:1.2rem;
+  box-shadow:0 10px 24px rgba(0,144,216,.32);
+}
+body.alto-contraste{--fundo:#000;--superficie:#000;--texto:#fff;--texto-suave:#f2f2f2;--borda:#fff;--ciano-claro:#111}
+body.alto-contraste .hero,body.alto-contraste .area-card,body.alto-contraste header,
+body.alto-contraste .barra-topo,body.alto-contraste .rodape{background:#000;color:#fff}
+body.alto-contraste a{text-decoration:underline}
+@media(max-width:640px){
+  .busca-grande{border-radius:22px}
+  .atalhos{grid-template-columns:1fr 1fr}
+  .modal{padding:0;place-items:end center}
+  .modal-caixa{border-radius:26px 26px 0 0;max-height:94vh}
+}
+
+/* ===== Padrões do portal de referência (Recife): frequentes, perfis, voz ===== */
+.barra-topo a{color:#fff}
+#busca-voz{
+  flex:0 0 auto;width:2.9rem;height:2.9rem;padding:0;border-radius:50%;
+  font-size:1.25rem;background:var(--azul);color:#fff;box-shadow:none;
+}
+.mais-procurados{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem}
+.area-qtd{
+  background:rgba(255,255,255,.22);border-radius:999px;
+  padding:.18rem .75rem;font-size:.85rem;font-weight:800;
+}
+.perfis{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.1rem}
+.perfis button{
+  display:grid;gap:.35rem;text-align:left;justify-items:start;
+  background:var(--superficie);color:var(--texto);
+  border:1px solid var(--borda);border-radius:22px;padding:1.4rem;
+  box-shadow:var(--sombra-suave);font:inherit;cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.perfis button:hover{transform:translateY(-3px);box-shadow:var(--sombra);filter:none}
+.perfis span{font-size:2.1rem}
+.perfis b{font-size:1.12rem}
+.perfis small{color:var(--texto-suave);line-height:1.5}
