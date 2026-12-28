@@ -1,0 +1,34 @@
+:root{color-scheme:light dark;--fundo:#fff;--texto:#132a33;--azul:#0b4f71;--verde:#1f7a4d;--borda:#c9dbd8;--erro:#b3261e}
+@media(prefers-color-scheme:dark){:root{--fundo:#0f2028;--texto:#e6f1ef;--azul:#1a6a92;--verde:#2c9463;--borda:#31505a;--erro:#ff9b93}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:1rem/1.6 "Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;padding:1rem;border-bottom:4px solid var(--verde)}
+nav{display:flex;flex-wrap:wrap;gap:1rem;margin-left:auto}
+.logo{border:1px dashed var(--borda);padding:.5rem;font-size:.8rem}
+main{max-width:70rem;margin:auto;padding:1rem}
+a,.link{color:inherit}
+.hero{background:var(--azul);color:#fff;padding:2rem 1.5rem;border-radius:.5rem}
+h1{line-height:1.2}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem;margin-top:1.5rem}
+.grade section{border-top:6px solid var(--verde)}
+.grade .pesca{border-color:var(--azul)}
+.grade .animal{border-color:#3a9d9a}
+.grade a{display:block;padding:.7rem 0;border-bottom:1px solid var(--borda)}
+form,fieldset{display:grid;gap:1rem;max-width:36rem;margin:0;padding:0;border:0}
+fieldset[hidden]{display:none}
+label{display:grid;gap:.25rem}
+.linha{display:flex;gap:.5rem}
+input,select,textarea{font:inherit;padding:.6rem;border:1px solid var(--borda);border-radius:.3rem;background:var(--fundo);color:inherit;max-width:100%}
+button{font:inherit;padding:.7rem 1.2rem;background:var(--verde);color:#fff;border:0;border-radius:.3rem;cursor:pointer}
+button:disabled{opacity:.6}
+.link{background:none;padding:0;text-decoration:underline}
+:focus-visible{outline:3px solid #f2a900}
+.erro{color:var(--erro)}
+.codigo{font-size:1.6rem;font-weight:700;margin:0}
+.texto{white-space:pre-wrap}
+.numeros{display:flex;flex-wrap:wrap;gap:1.5rem}
+.numeros b{display:block;font-size:1.8rem}
+.filtros{display:flex;flex-wrap:wrap;max-width:none;margin:1rem 0;align-items:end}
+.rolagem{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--borda)}
