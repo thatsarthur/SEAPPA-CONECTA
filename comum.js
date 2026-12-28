@@ -77,7 +77,12 @@ function telaLogin(depois, modo) {
     const cred = { email: dig(d.cpf) + '@cpf.seappa.invalid', password: d.senha };
     if (!d.novo) {
       const { error } = await db.auth.signInWithPassword(cred);
-      if (error) throw Error('CPF ou senha incorretos.');
+      if (error) {
+        const m = (error.message || '').toLowerCase();
+        if (m.includes('not confirmed'))
+          throw Error('Sua conta foi criada, mas está aguardando confirmação. Avise o administrador para liberar seu acesso.');
+        throw Error('CPF ou senha incorretos. Se ainda não tem conta, marque a opção de cadastro abaixo.');
+      }
       return depois();
     }
     if (!d.nome || !d.nome.trim()) throw Error('Informe seu nome completo.');
@@ -91,7 +96,22 @@ function telaLogin(depois, modo) {
         setor_solicitado: d.setor_solicitado || null
       } }
     });
-    if (error) throw Error('Não foi possível criar a conta. O CPF pode já estar cadastrado.');
+    if (error) {
+      const m = (error.message || '').toLowerCase();
+      if (m.includes('already') || m.includes('registered')) {
+        // Conta já existe (ex.: criada numa tentativa anterior): tenta entrar direto.
+        const { error: eLogin } = await db.auth.signInWithPassword(cred);
+        if (!eLogin) return depois();
+        const ml = (eLogin.message || '').toLowerCase();
+        if (ml.includes('not confirmed'))
+          throw Error('Este CPF já tem conta criada, aguardando confirmação do administrador. Não precisa cadastrar de novo.');
+        throw Error('Este CPF já está cadastrado. Desmarque a opção de cadastro e entre com sua senha.');
+      }
+      throw Error('Não foi possível criar a conta agora. Tente novamente em instantes.');
+    }
+    // Com confirmação de e-mail ligada, o Supabase devolve usuário sem sessão e sem identidades.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
+      throw Error('Este CPF já está cadastrado. Desmarque a opção de cadastro e entre com sua senha.');
     if (servidor) {
       // Registra o pedido de acesso; o papel continua cidadão até o administrador aprovar.
       if (data.session) {
