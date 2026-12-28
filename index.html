@@ -5,23 +5,249 @@
 <title>SEAPPA Conecta</title><link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <a href="admin.html" style="display:inline-block;padding:10px 18px;background:#0b6e4f;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">Área do servidor</a>
+<div class="barra-topo">
+  <span>Prefeitura de Goiana · SEAPPA · <a href="#app">Ir para os serviços</a></span>
+  <span class="acessibilidade">
+    <button type="button" id="fonte-menor" aria-label="Diminuir fonte">A−</button>
+    <button type="button" id="fonte-normal" aria-label="Fonte normal">A</button>
+    <button type="button" id="fonte-maior" aria-label="Aumentar fonte">A+</button>
+    <button type="button" id="contraste" aria-label="Alternar alto contraste">◐ Contraste</button>
+  </span>
+</div>
 <header>
   <span class="logo logo-goiana"><img src="logo-goiana.png" alt="Prefeitura de Goiana — Crescendo juntos, cuidando da gente"></span><span class="logo logo-seappa"><img src="logo-seappa.png" alt="SEAPPA — Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal"></span>
-  <nav><a href="#/">Serviços</a><a href="#/consulta">Acompanhe sua solicitação</a><a href="#/entrar">Entrar</a></nav>
+  <nav><a href="#/">Serviços</a><a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a></nav>
 </header>
 <main id="app">Carregando…</main>
+<footer class="rodape">
+  <div>
+    <b>SEAPPA Conecta</b>
+    <p>Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana.</p>
+  </div>
+  <div>
+    <p><a href="#/">Serviços</a> · <a href="#/consulta">Acompanhe sua solicitação</a> · <a href="#/entrar">Área do cidadão</a> · <a href="admin.html">Área do servidor</a></p>
+    <p class="nota">Em caso de emergência com animal ou risco à vida, procure imediatamente os canais oficiais de emergência.</p>
+  </div>
+</footer>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal-caixa">
+    <button type="button" class="modal-fechar" id="modal-fechar" aria-label="Fechar">×</button>
+    <div id="modal-conteudo"></div>
+  </div>
+</div>
+<script>
+  // Acessibilidade: tamanho da fonte e alto contraste, guardados no aparelho
+  (function () {
+    var tam = parseFloat(localStorage.getItem('seappa-fonte') || '1');
+    function aplicar() { document.documentElement.style.fontSize = (16 * tam) + 'px'; localStorage.setItem('seappa-fonte', tam); }
+    document.getElementById('fonte-menor').onclick = function () { tam = Math.max(.85, tam - .1); aplicar(); };
+    document.getElementById('fonte-normal').onclick = function () { tam = 1; aplicar(); };
+    document.getElementById('fonte-maior').onclick = function () { tam = Math.min(1.35, tam + .1); aplicar(); };
+    aplicar();
+    if (localStorage.getItem('seappa-contraste') === '1') document.body.classList.add('alto-contraste');
+    document.getElementById('contraste').onclick = function () {
+      var ligado = document.body.classList.toggle('alto-contraste');
+      localStorage.setItem('seappa-contraste', ligado ? '1' : '0');
+    };
+  })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="comum.js"></script>
 <script>
 let servicos = [];
 const SETORES = { agricultura: '🌱 Agricultura', pesca: '🎣 Pesca', animal: '🐾 Proteção Animal' };
 
+const INFO_SETORES = {
+  agricultura: { icone: '🌱', nome: 'Agricultura', cor: 'verde',
+    resumo: 'Trator e máquinas, sementes, assistência técnica e cadastro de agricultor.' },
+  pesca: { icone: '🎣', nome: 'Pesca', cor: 'azul',
+    resumo: 'Cadastro de pescador, atendimento e demandas das comunidades pesqueiras.' },
+  animal: { icone: '🐾', nome: 'Proteção Animal', cor: 'amarelo',
+    resumo: 'Denúncia de maus-tratos, animal abandonado, castração e atendimento veterinário.' }
+};
+let filtroSetor = '';
+let termoBusca = '';
+
+function descricaoServico(s) {
+  const n = s.nome.toLowerCase();
+  if (n.includes('maus-tratos')) return 'Denuncie maus-tratos contra animais. Você pode registrar de forma anônima, sem se identificar.';
+  if (n.includes('abandonado')) return 'Comunique um animal abandonado ou em situação de risco para a equipe avaliar o atendimento.';
+  if (n.includes('castra')) return 'Solicite castração e aguarde o contato da Secretaria com as orientações e a data.';
+  if (n.includes('veterin')) return 'Solicite atendimento veterinário informando o animal, o local e o que está acontecendo.';
+  if (n.includes('resgat')) return 'Registre um animal resgatado para acompanhamento da Secretaria.';
+  if (n.includes('trator') || n.includes('máquina') || n.includes('maquina')) return 'Solicite trator ou máquinas agrícolas informando a comunidade, o local e o serviço necessário.';
+  if (n.includes('semente')) return 'Solicite sementes informando a comunidade, a cultura e a quantidade aproximada.';
+  if (n.includes('assist')) return 'Peça visita ou orientação da assistência técnica rural para sua produção.';
+  if (n.includes('pescador')) return 'Faça ou atualize seu cadastro de pescador junto à Secretaria.';
+  if (n.includes('agricultor')) return 'Faça ou atualize seu cadastro de agricultor junto à Secretaria.';
+  if (s.setor_id === 'pesca') return 'Registre sua demanda relacionada à pesca ou à sua comunidade pesqueira.';
+  if (s.setor_id === 'animal') return 'Registre sua demanda de proteção animal com o local e os detalhes.';
+  return 'Registre sua demanda agrícola com a comunidade, o local e os detalhes.';
+}
+
+function cartaoServico(s) {
+  const info = INFO_SETORES[s.setor_id] || { icone: '📌', nome: s.setor_id, cor: 'azul' };
+  return `<button type="button" class="servico-card cor-${info.cor}" data-servico="${s.id}">
+    <span class="servico-icone" aria-hidden="true">${info.icone}</span>
+    <span class="servico-texto"><b>${h(s.nome)}</b><small>${info.nome}</small></span>
+    <span class="servico-seta" aria-hidden="true">›</span>
+  </button>`;
+}
+
+const SINONIMOS = {
+  'cachorro': 'animal', 'gato': 'animal', 'pet': 'animal', 'vacina': 'veterinário',
+  'carteira': 'pescador', 'defeso': 'pesca', 'muda': 'sementes', 'ração': 'animal',
+  'boi': 'agricultura', 'gado': 'agricultura', 'roça': 'agricultura', 'plantio': 'sementes',
+  'peixe': 'pesca', 'barco': 'pesca', 'feira': 'agricultura', 'maltratar': 'maus-tratos'
+};
+function listaServicos() {
+  let termo = termoBusca.trim().toLowerCase();
+  for (const [popular, oficial] of Object.entries(SINONIMOS))
+    if (termo.includes(popular)) termo = oficial;
+  const visiveis = servicos.filter(s =>
+    (!filtroSetor || s.setor_id === filtroSetor) &&
+    (!termo || s.nome.toLowerCase().includes(termo) ||
+      (INFO_SETORES[s.setor_id]?.nome || '').toLowerCase().includes(termo) ||
+      descricaoServico(s).toLowerCase().includes(termo)));
+  if (!visiveis.length) return `<p class="vazio">Nenhum serviço encontrado para “${h(termoBusca)}”.
+    Tente outra palavra, como “castração”, “sementes” ou “pescador”.</p>`;
+  return `<div class="servicos-lista">${visiveis.map(cartaoServico).join('')}</div>`;
+}
+
+function abrirServico(id) {
+  const s = servicos.find(x => x.id === id);
+  if (!s) return;
+  const info = INFO_SETORES[s.setor_id] || { icone: '📌', nome: s.setor_id, cor: 'azul' };
+  $('#modal-conteudo').innerHTML = `
+    <div class="modal-topo cor-${info.cor}"><span aria-hidden="true">${info.icone}</span></div>
+    <p class="modal-setor">${info.nome}</p>
+    <h2 id="modal-titulo">${h(s.nome)}</h2>
+    <p>${descricaoServico(s)}</p>
+    <ul class="modal-passos">
+      <li>Preencha o formulário pelo celular ou computador.</li>
+      <li>Você recebe um <b>protocolo</b> e um <b>código privado</b> na hora.</li>
+      <li>Acompanhe o andamento em “Acompanhe sua solicitação”.</li>
+    </ul>
+    <a class="botao-grande" href="#/novo/${s.id}">Solicitar agora</a>`;
+  $('#modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#modal-fechar').focus();
+}
+function fecharModal() {
+  const m = $('#modal');
+  if (m) m.hidden = true;
+  document.body.style.overflow = '';
+}
+
 function inicio() {
-  app.innerHTML = `<section class="hero"><h1>SEAPPA CONECTA — A Secretaria mais perto de você.</h1>
-    <p>Um canal direto entre a Secretaria e a população. Solicite serviços, registre demandas e acompanhe seus atendimentos.</p></section>
-    <div class="grade">${Object.entries(SETORES).map(([id, nome]) => `<section class="${id}"><h2>${nome}</h2>
-    ${servicos.filter(s => s.setor_id === id).map(s => `<a href="#/novo/${s.id}">${h(s.nome)}</a>`).join('')}</section>`).join('')}</div>`;
+  filtroSetor = ''; termoBusca = '';
+  app.innerHTML = `
+  <section class="hero hero-portal">
+    <h1>SEAPPA CONECTA — A Secretaria mais perto de você.</h1>
+    <p>Um canal direto entre a Secretaria e a população. Solicite serviços, registre demandas e acompanhe seus atendimentos.</p>
+    <label class="busca-grande">
+      <span aria-hidden="true">🔎</span>
+      <input id="busca" type="search" autocomplete="off"
+        placeholder="O que você procura? Ex.: castração, sementes, pescador, trator…"
+        aria-label="Buscar serviço">
+      <button type="button" id="busca-voz" aria-label="Buscar falando" title="Buscar falando">🎤</button>
+    </label>
+    <div class="chips" role="group" aria-label="Filtrar por área">
+      <button type="button" class="chip ativo" data-setor="">Todos os serviços</button>
+      ${Object.entries(INFO_SETORES).map(([id, i]) =>
+        `<button type="button" class="chip" data-setor="${id}">${i.icone} ${i.nome}</button>`).join('')}
+    </div>
+  </section>
+
+  <section class="atalhos" aria-label="Atalhos rápidos">
+    <a href="#/consulta"><span>🧾</span><b>Acompanhar solicitação</b><small>Com protocolo e código</small></a>
+    <a href="#/entrar"><span>👤</span><b>Área do cidadão</b><small>Entrar ou criar conta</small></a>
+    <a href="admin.html"><span>🗂️</span><b>Área do servidor</b><small>Painel da equipe SEAPPA</small></a>
+    <button type="button" data-atalho="animal"><span>🐾</span><b>Denunciar maus-tratos</b><small>Pode ser anônimo</small></button>
+    <button type="button" data-atalho="agricultura"><span>🚜</span><b>Trator e máquinas</b><small>Para o produtor rural</small></button>
+  </section>
+
+  <h2 class="titulo-secao">Mais procurados</h2>
+  <div class="mais-procurados" id="mais-procurados"></div>
+
+  <h2 class="titulo-secao">Escolha uma área</h2>
+  <div class="areas">
+    ${Object.entries(INFO_SETORES).map(([id, i]) => `
+      <button type="button" class="area-card cor-${i.cor}" data-area="${id}">
+        <span class="area-icone" aria-hidden="true">${i.icone}</span>
+        <b>${i.nome}</b><small>${i.resumo}</small>
+        <span class="area-qtd">${servicos.filter(s => s.setor_id === id).length} serviços</span>
+        <span class="area-link">Ver serviços ›</span>
+      </button>`).join('')}
+  </div>
+
+  <h2 class="titulo-secao" id="titulo-servicos">Serviços</h2>
+  <div id="lista-servicos">${listaServicos()}</div>
+
+  <h2 class="titulo-secao">Eu sou…</h2>
+  <div class="perfis">
+    <button type="button" data-perfil="agricultura"><span>👨‍🌾</span><b>Produtor rural</b><small>Trator, sementes, assistência técnica e cadastro.</small></button>
+    <button type="button" data-perfil="pesca"><span>🎣</span><b>Pescador artesanal</b><small>Cadastro, atendimento e demandas da comunidade.</small></button>
+    <button type="button" data-perfil="animal"><span>🐶</span><b>Tutor de animal</b><small>Castração, atendimento veterinário e denúncias.</small></button>
+    <button type="button" data-perfil="animal"><span>💚</span><b>Protetor de animais</b><small>Denúncia, animal abandonado e resgatados.</small></button>
+  </div>
+
+  <section class="como-funciona">
+    <h2>Como funciona</h2>
+    <div>
+      <p><b>1. Escolha o serviço</b><br>Busque pelo nome ou toque numa área.</p>
+      <p><b>2. Preencha o formulário</b><br>Pelo celular mesmo, em poucos minutos.</p>
+      <p><b>3. Guarde o protocolo</b><br>Você recebe número e código privado na hora.</p>
+      <p><b>4. Acompanhe</b><br>Consulte o andamento quando quiser, sem sair de casa.</p>
+    </div>
+  </section>`;
+
+  const atualizar = () => {
+    $('#lista-servicos').innerHTML = listaServicos();
+    ligarCartoes();
+    document.querySelectorAll('.chip').forEach(c =>
+      c.classList.toggle('ativo', c.dataset.setor === filtroSetor));
+    $('#titulo-servicos').textContent = filtroSetor
+      ? 'Serviços de ' + INFO_SETORES[filtroSetor].nome : 'Serviços';
+  };
+  const ligarCartoes = () => app.querySelectorAll('[data-servico]').forEach(b =>
+    b.onclick = () => abrirServico(b.dataset.servico));
+  ligarCartoes();
+
+  $('#busca').oninput = e => { termoBusca = e.target.value; atualizar(); };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    filtroSetor = c.dataset.setor; atualizar();
+  });
+  const irParaArea = id => {
+    filtroSetor = id; atualizar();
+    $('#titulo-servicos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  document.querySelectorAll('[data-area]').forEach(b => b.onclick = () => irParaArea(b.dataset.area));
+  document.querySelectorAll('[data-atalho]').forEach(b => b.onclick = () => irParaArea(b.dataset.atalho));
+  document.querySelectorAll('[data-perfil]').forEach(b => b.onclick = () => irParaArea(b.dataset.perfil));
+
+  const procurados = ['castra', 'maus-tratos', 'trator', 'sementes', 'pescador', 'veterin', 'abandonado', 'agricultor'];
+  const top = procurados.map(t => servicos.find(s => s.nome.toLowerCase().includes(t))).filter(Boolean);
+  $('#mais-procurados').innerHTML = (top.length ? top : servicos.slice(0, 8)).map(cartaoServico).join('');
+  ligarCartoes();
+
+  const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btnVoz = $('#busca-voz');
+  if (!Reconhecimento) btnVoz.hidden = true;
+  else btnVoz.onclick = () => {
+    const rec = new Reconhecimento();
+    rec.lang = 'pt-BR';
+    btnVoz.textContent = '🔴';
+    rec.onresult = e => {
+      termoBusca = e.results[0][0].transcript;
+      $('#busca').value = termoBusca;
+      atualizar();
+      $('#titulo-servicos').scrollIntoView({ behavior: 'smooth' });
+    };
+    rec.onend = () => btnVoz.textContent = '🎤';
+    rec.onerror = () => btnVoz.textContent = '🎤';
+    rec.start();
+  };
 }
 
 function formulario(id) {
@@ -83,7 +309,10 @@ async function rota() {
     else inicio();
   } catch { app.innerHTML = '<p class="erro">Não foi possível carregar. Verifique a conexão e a configuração do Supabase.</p>'; }
 }
-onhashchange = rota; rota();
+$('#modal-fechar').onclick = fecharModal;
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+onhashchange = () => { fecharModal(); rota(); }; rota();
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
