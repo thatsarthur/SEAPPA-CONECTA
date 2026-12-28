@@ -412,3 +412,58 @@ body.alto-contraste a{text-decoration:underline}
 .perfis span{font-size:2.1rem}
 .perfis b{font-size:1.12rem}
 .perfis small{color:var(--texto-suave);line-height:1.5}
+
+/* ===== Vida visual: foto, respiro e ícones desenhados ===== */
+main{padding-top:1.6rem}
+.hero-portal{
+  background:
+    linear-gradient(100deg,rgba(10,44,92,.94) 8%,rgba(18,58,125,.82) 48%,rgba(11,95,165,.45) 100%),
+    url("img/banner-seappa.webp") center/cover no-repeat;
+  text-align:left;padding:clamp(2.6rem,6vw,4.4rem);
+}
+.hero-portal h1{margin-left:0;max-width:20ch}
+.hero-portal p{margin-left:0}
+.hero-portal .busca-grande{margin-left:0}
+.hero-portal .chips{justify-content:flex-start}
+.busca-icone{display:grid;place-items:center;color:var(--azul)}
+.busca-icone svg{width:1.45rem;height:1.45rem}
+#busca-voz{display:grid;place-items:center}
+#busca-voz svg{width:1.35rem;height:1.35rem}
+#busca-voz.gravando{background:#d92d20;color:#fff}
+.atalhos{gap:1.15rem;margin-top:1.8rem}
+.atalhos a,.atalhos button{padding:1.25rem 1.2rem;gap:.35rem;min-height:8.2rem}
+.atalho-icone,.perfil-icone{
+  width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;
+  background:var(--ciano-claro);color:var(--azul);
+}
+.atalho-icone svg,.perfil-icone svg{width:1.55rem;height:1.55rem}
+.atalho-icone.pata,.perfil-icone.pata{background:#fdf0d3;color:#b45309}
+.atalho-icone.trator,.perfil-icone.folha{background:#dcf3e4;color:#0b6e35}
+.titulo-secao{margin-top:3rem}
+.areas{gap:1.4rem}
+.area-card{padding:0 0 1.5rem;overflow:hidden;gap:.55rem}
+.area-foto{width:100%;height:11.5rem;object-fit:cover;display:block}
+.area-card b,.area-card small,.area-card .area-qtd,.area-card .area-link{margin-left:1.5rem;margin-right:1.5rem}
+.area-icone{
+  margin:-2.4rem 0 .2rem 1.5rem;position:relative;z-index:1;
+  background:#fff;color:var(--azul);box-shadow:var(--sombra-suave);
+  border-radius:50%;width:3.9rem;height:3.9rem;
+}
+.area-icone svg{width:2rem;height:2rem}
+.cor-verde .area-icone{color:#0b6e35}
+.cor-amarelo .area-icone{color:#b45309}
+.servicos-lista,.mais-procurados{gap:1.15rem}
+.servico-card{padding:1.15rem 1.25rem;min-height:5.6rem;border-radius:20px}
+.servico-icone svg{width:1.7rem;height:1.7rem}
+.servico-icone{color:var(--azul)}
+.cor-verde .servico-icone{color:#0b6e35}
+.cor-amarelo .servico-icone{color:#b45309}
+.perfis{gap:1.2rem}
+.perfis button{padding:1.6rem;gap:.55rem}
+.modal-foto{width:100%;height:12rem;object-fit:cover;border-radius:18px;margin-bottom:1.1rem;display:block}
+.como-funciona{margin-top:3.2rem}
+@media(max-width:640px){
+  .hero-portal{text-align:left}
+  .atalhos{grid-template-columns:1fr 1fr}
+  .area-foto{height:9.5rem}
+}
