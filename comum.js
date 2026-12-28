@@ -40,20 +40,78 @@ function aoEnviar(form, fn) {
 }
 async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
 
-function telaLogin(depois, permitirCadastro) {
-  app.innerHTML = `<h1>Entrar</h1><form id="f">
-    ${campo('cpf','CPF','required inputmode="numeric"')}
-    ${campo('senha','Senha (mínimo 8 caracteres)','type="password" required minlength="8"')}
-    ${permitirCadastro ? campo('nome','Nome completo (somente para criar conta)') + '<label class="linha"><input type="checkbox" name="novo">Criar minha conta</label>' : ''}
-    <p id="aviso" role="alert"></p><button>Continuar</button></form>`;
+function telaLogin(depois, modo) {
+  // modo: 'cidadao' = área do cidadão | 'servidor' = área do servidor
+  const servidor = modo === 'servidor';
+  const titulo = servidor ? 'Área do servidor' : 'Área do cidadão';
+  const sub = servidor
+    ? 'Entre com seu CPF. Ainda não tem acesso? Solicite o cadastro de servidor abaixo — ele só é liberado após aprovação do administrador.'
+    : 'Entre com seu CPF ou crie sua conta de cidadão para acompanhar suas solicitações.';
+  app.innerHTML = `<h1>${titulo}</h1><p class="nota">${sub}</p><form id="f">
+    ${campo('cpf','CPF','required inputmode="numeric" autocomplete="username"')}
+    ${campo('senha','Senha (mínimo 8 caracteres)','type="password" required minlength="8" autocomplete="current-password"')}
+    <label class="linha"><input type="checkbox" name="novo" id="novo">${servidor ? 'Solicitar cadastro de servidor' : 'Criar minha conta de cidadão'}</label>
+    <fieldset id="cadastro" hidden>
+      ${campo('nome','Nome completo','maxlength="120" autocomplete="name"')}
+      ${servidor ? campo('matricula','Matrícula funcional','maxlength="30"') + campo('cargo','Cargo / função','maxlength="80"') +
+        `<label>Setor onde trabalha<select name="setor_solicitado">
+           <option value="agricultura">Agricultura</option>
+           <option value="pesca">Pesca</option>
+           <option value="animal">Proteção Animal</option>
+         </select></label>` : ''}
+    </fieldset>
+    <p id="aviso" role="alert"></p><button id="btn">Entrar</button></form>
+    <p class="nota">${servidor
+      ? 'É cidadão? <a href="index.html#/entrar">Acesse a área do cidadão</a>.'
+      : 'É servidor da SEAPPA? <a href="admin.html">Acesse a área do servidor</a>.'}</p>`;
+  const novo = $('#novo'), cadastro = $('#cadastro'), btn = $('#btn');
+  novo.onchange = () => {
+    cadastro.hidden = !novo.checked;
+    btn.textContent = novo.checked
+      ? (servidor ? 'Enviar solicitação de cadastro' : 'Criar conta')
+      : 'Entrar';
+    cadastro.querySelectorAll('input').forEach(i => i.required = novo.checked);
+  };
   aoEnviar($('#f'), async d => {
     if (!cpfValido(d.cpf)) throw Error('CPF inválido.');
-    if (d.novo && !d.nome.trim()) throw Error('Informe seu nome.');
     const cred = { email: dig(d.cpf) + '@cpf.seappa.invalid', password: d.senha };
-    const { error } = d.novo
-      ? await db.auth.signUp({ ...cred, options: { data: { nome: d.nome.trim() } } })
-      : await db.auth.signInWithPassword(cred);
-    if (error) throw Error(d.novo ? 'Não foi possível criar a conta. O CPF pode já estar cadastrado.' : 'CPF ou senha incorretos.');
+    if (!d.novo) {
+      const { error } = await db.auth.signInWithPassword(cred);
+      if (error) throw Error('CPF ou senha incorretos.');
+      return depois();
+    }
+    if (!d.nome || !d.nome.trim()) throw Error('Informe seu nome completo.');
+    const { data, error } = await db.auth.signUp({
+      ...cred,
+      options: { data: {
+        nome: d.nome.trim(),
+        tipo_conta: servidor ? 'servidor' : 'cidadao',
+        matricula: d.matricula || null,
+        cargo: d.cargo || null,
+        setor_solicitado: d.setor_solicitado || null
+      } }
+    });
+    if (error) throw Error('Não foi possível criar a conta. O CPF pode já estar cadastrado.');
+    if (servidor) {
+      // Registra o pedido de acesso; o papel continua cidadão até o administrador aprovar.
+      if (data.session) {
+        const { error: e2 } = await db.rpc('solicitar_acesso_servidor', {
+          p_nome: d.nome.trim(), p_matricula: d.matricula || null,
+          p_cargo: d.cargo || null, p_setor: d.setor_solicitado || null
+        });
+        if (e2) throw Error('Conta criada, mas o pedido de acesso não foi registrado. Avise o administrador.');
+      }
+      app.innerHTML = `<h1>Solicitação enviada</h1>
+        <p>Seu cadastro de servidor foi registrado e está <b>aguardando aprovação</b> do administrador.
+        Depois de aprovado, entre aqui com seu CPF e senha para acessar o painel.</p>
+        <p><a href="index.html">Voltar ao portal</a></p>`;
+      return;
+    }
+    if (!data.session) {
+      app.innerHTML = `<h1>Conta criada</h1><p>Agora entre com seu CPF e senha.</p>
+        <p><a href="index.html#/entrar">Ir para a área do cidadão</a></p>`;
+      return;
+    }
     depois();
   });
 }
