@@ -78,5 +78,13 @@ async function detalhe(id) {
 $('#sair').onclick = async e => { e.preventDefault(); await db.auth.signOut(); location.reload(); };
 carregar().catch(() => { app.innerHTML = '<p class="erro">Não foi possível carregar o painel. Verifique a configuração do Supabase.</p>'; });
 </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+  window.supabaseClient = window.supabase.createClient(
+    window.SEAPPA_SUPABASE_URL,
+    window.SEAPPA_SUPABASE_PUBLISHABLE_KEY
+  );
+</script>
 </body>
 </html>
