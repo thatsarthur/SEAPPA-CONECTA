@@ -1,6 +1,6 @@
 // Preencha com Project Settings > API (use somente a chave anon/publishable)
-const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
-const SUPABASE_KEY = 'SUA-CHAVE-ANON';
+const SUPABASE_URL = 'https://sudzkruktmppsofefrlh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uZIpLolJEe22hmXqX33L5g_roE-nNDJ';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = s => document.querySelector(s);
