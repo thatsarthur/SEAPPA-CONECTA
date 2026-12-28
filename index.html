@@ -5,6 +5,7 @@
 <title>SEAPPA Conecta</title><link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+  <a href="admin.html" style="display:inline-block;padding:10px 18px;background:#0b6e4f;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">Área do servidor</a>
 <header>
   <span class="logo">Logo Prefeitura</span><span class="logo">Logo SEAPPA</span>
   <nav><a href="#/">Serviços</a><a href="#/consulta">Acompanhe sua solicitação</a><a href="#/entrar">Entrar</a></nav>
@@ -83,7 +84,6 @@ async function rota() {
   } catch { app.innerHTML = '<p class="erro">Não foi possível carregar. Verifique a conexão e a configuração do Supabase.</p>'; }
 }
 onhashchange = rota; rota();
-  <a href="admin.html" style="display:inline-block;padding:10px 18px;background:#0b6e4f;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">Área do servidor</a>
 </script>
 </body>
 </html>
