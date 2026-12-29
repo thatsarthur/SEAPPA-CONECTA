@@ -621,3 +621,7 @@ html[data-tema="escuro"] #tema-btn{background:#0d2a3f}
   display:grid;place-items:center;box-shadow:0 12px 28px rgba(10,120,60,.4);transition:transform .18s}
 .flut-whats svg{width:32px;height:32px}
 .flut-whats:hover{transform:scale(1.12) rotate(6deg)}
+
+/* Cabeçalho centralizado, sem buraco no meio */
+header{justify-content:center;gap:1rem 2.2rem;padding-left:1rem;padding-right:1rem}
+header nav{margin-left:0;align-items:center}
