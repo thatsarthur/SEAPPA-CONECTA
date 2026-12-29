@@ -348,7 +348,9 @@ function formularioCAF() {
     ${campo('comunidade','Comunidade ou localidade em Goiana-PE','required maxlength="120"')}
     ${campo('endereco','Endereço da propriedade','required maxlength="300"')}
     ${campo('referencia','Ponto de referência','required maxlength="200"')}
-    ${campo('preferencia','Dia e período de preferência para a visita','maxlength="120" placeholder="Ex.: terça de manhã"')}
+    ${campo('data_visita','Data da visita (segunda a sexta)','required type="date"')}
+    <label>Período<select name="periodo"><option value="manhã">Manhã</option><option value="tarde">Tarde</option></select></label>
+    <p class="nota">São no máximo <b>5 agendamentos por dia</b>, de segunda a sexta. Sábado e domingo não há visita.</p>
     <label class="linha"><input type="checkbox" name="goiana" required>Confirmo que moro em Goiana-PE</label>
     <label class="linha"><input type="checkbox" name="documentos" required>Estou ciente dos documentos que preciso apresentar na visita</label>
     <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
@@ -356,13 +358,18 @@ function formularioCAF() {
   aoEnviar($('#f'), async d => {
     if (!cpfValido(dig(d.cpf))) throw Error('CPF inválido.');
     if (!/^\d{10,11}$/.test(dig(d.telefone))) throw Error('Informe o telefone com DDD.');
+    const dia = new Date(d.data_visita + 'T12:00:00');
+    if ([0, 6].includes(dia.getDay())) throw Error('Não há visita sábado nem domingo. Escolha um dia de segunda a sexta.');
+    if (dia < new Date(new Date().toDateString())) throw Error('Escolha uma data a partir de hoje.');
+    const vagas = await q(db.rpc('contar_agendamentos_caf', { p_data: d.data_visita }));
+    if (vagas >= 5) throw Error('Esse dia já fechou os 5 agendamentos. Escolha outra data.');
     const r = await q(db.rpc('registrar', { p: {
       servico: 'caf', anonimo: false, nome: d.nome, cpf: dig(d.cpf),
       telefone: dig(d.telefone), comunidade: d.comunidade, endereco: d.endereco,
       descricao: 'AGENDAMENTO CAF — visita do agrônomo à localidade (Goiana-PE).' +
         '\nNascimento: ' + d.nascimento + ' | RG: ' + d.rg +
         '\nPonto de referência: ' + d.referencia +
-        '\nPreferência de visita: ' + (d.preferencia || 'sem preferência') +
+        '\nData da visita: ' + d.data_visita + ' (' + d.periodo + ')' +
         '\nCiente dos documentos: sim'
     } }));
     app.innerHTML = `<section class="hero"><h1>Agendamento recebido</h1>
