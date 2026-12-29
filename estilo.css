@@ -602,3 +602,22 @@ html[data-tema="escuro"] form{background:var(--superficie)}
 html[data-tema="escuro"] input,html[data-tema="escuro"] select,
 html[data-tema="escuro"] textarea{background:#0a2236;color:var(--texto)}
 html[data-tema="escuro"] #tema-btn{background:#0d2a3f}
+
+/* Botões flutuantes: central, voltar ao topo, WhatsApp */
+.flutuantes{position:fixed;right:1.1rem;bottom:1.1rem;z-index:60;display:flex;
+  flex-direction:column;align-items:center;gap:.7rem}
+.flut-central{width:84px;height:84px;border-radius:50%;background:#fff;color:#0b5fa5;
+  border:5px solid #1b8fe0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-decoration:none;box-shadow:0 12px 28px rgba(0,40,90,.3);transition:transform .18s}
+.flut-central small{font-size:.58rem;font-weight:800;letter-spacing:.06em}
+.flut-central b{font-size:.95rem;line-height:1}
+.flut-central:hover{transform:scale(1.08) rotate(-3deg)}
+#voltar-topo{width:52px;height:52px;border-radius:50%;border:0;background:#1673e6;color:#fff;
+  font-size:1.4rem;cursor:pointer;box-shadow:0 10px 24px rgba(0,60,140,.35);
+  opacity:0;pointer-events:none;transform:translateY(14px);transition:all .25s}
+#voltar-topo.visivel{opacity:1;pointer-events:auto;transform:none}
+#voltar-topo:hover{transform:translateY(-4px)}
+.flut-whats{width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;
+  display:grid;place-items:center;box-shadow:0 12px 28px rgba(10,120,60,.4);transition:transform .18s}
+.flut-whats svg{width:32px;height:32px}
+.flut-whats:hover{transform:scale(1.12) rotate(6deg)}
