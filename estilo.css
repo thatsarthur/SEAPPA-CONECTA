@@ -713,3 +713,19 @@ header nav{margin-left:0;align-items:center}
 .arte-texto.cor-instagram{background:linear-gradient(45deg,#fa7e1e,#d62976,#962fbf)}
 @media(max-width:900px){.grade-destaques{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.grade-destaques{grid-template-columns:repeat(2,1fr)}}
+
+/* Destaques compactos: duas fileiras deslizando a cada 4s */
+.destaques{max-width:1180px;margin:1.8rem auto}
+.destaques h2{font-size:1.7rem;margin-bottom:1rem}
+.destaque-grande img{aspect-ratio:7/2}
+.fileira-destaques{display:flex;gap:.7rem;overflow-x:auto;padding:.6rem .1rem;scrollbar-width:none;
+  scroll-behavior:smooth}
+.fileira-destaques::-webkit-scrollbar{display:none}
+.fileira-destaques a{flex:0 0 150px;border-radius:12px;overflow:hidden;text-decoration:none;
+  box-shadow:0 6px 16px rgba(0,40,90,.16);transition:transform .2s}
+.fileira-destaques a:hover{transform:translateY(-4px)}
+.fileira-destaques img{width:150px;height:190px;object-fit:cover;display:block}
+.fileira-destaques .arte-texto{width:150px;height:190px;aspect-ratio:auto;padding:.7rem}
+.fileira-destaques .arte-texto b{font-size:.92rem;word-break:break-word}
+@media(max-width:760px){.fileira-destaques a{flex-basis:118px}
+  .fileira-destaques img,.fileira-destaques .arte-texto{width:118px;height:150px}}
