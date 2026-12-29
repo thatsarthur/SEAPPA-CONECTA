@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=23">
+<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=24">
 </head>
 <body>
   <a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a>
@@ -161,8 +161,7 @@ carregar().catch(() => { app.innerHTML = '<p class="erro">Não foi possível car
 <button type="button" id="acessibilidade-btn" aria-label="Abrir acessibilidade em Libras">🤟 Libras</button>
 <div vw class="enabled" id="vlibras-box" hidden><div vw-access-button class="active"></div>
 <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
-<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+
 <div class="flutuantes">
   <a class="flut-central" href="https://wa.me/5581988940123?text=Ol%C3%A1!%20Vim%20pelo%20SEAPPA%20Conecta%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener" aria-label="Central de atendimento da SEAPPA">
     <small>CENTRAL</small><b>SEAPPA</b></a>
@@ -177,8 +176,15 @@ carregar().catch(() => { app.innerHTML = '<p class="erro">Não foi possível car
 </script>
 <script>
 (function(){const b=document.getElementById('acessibilidade-btn'),box=document.getElementById('vlibras-box');
- if(b&&box)b.onclick=()=>{const abrir=box.hidden;box.hidden=!abrir;
-  b.textContent=abrir?'✕ Fechar Libras':'🤟 Libras';
-  b.setAttribute('aria-label',abrir?'Fechar acessibilidade em Libras':'Abrir acessibilidade em Libras');};})();
+ let carregado=false;
+ if(b&&box)b.onclick=()=>{
+  if(!carregado){carregado=true;box.hidden=false;
+   const sc=document.createElement('script');
+   sc.src='https://vlibras.gov.br/app/vlibras-plugin.js';
+   sc.onload=()=>new window.VLibras.Widget('https://vlibras.gov.br/app');
+   document.body.appendChild(sc);
+   b.textContent='✕ Fechar Libras';return;}
+  const abrir=box.hidden;box.hidden=!abrir;
+  b.textContent=abrir?'✕ Fechar Libras':'🤟 Libras';};})();
 </script></body>
 </html>

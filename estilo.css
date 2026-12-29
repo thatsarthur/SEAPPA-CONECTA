@@ -798,3 +798,12 @@ header nav{margin-left:0;align-items:center}
 .fileira-wrap{border-radius:0}
 .fileira-destaques{padding:.5rem 0}
 .seta-carrossel{display:none!important}
+
+/* Logo no centro e ícones certos no celular */
+@media(max-width:760px){
+  header{justify-content:center;text-align:center}
+  header .logo{margin:0 auto}
+  header nav{justify-content:center}
+}
+.atalho-icone svg,.perfil-icone svg,.area-icone svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8}
+.atalho-icone,.perfil-icone{display:grid;place-items:center}
