@@ -809,3 +809,4 @@ header nav{margin-left:0;align-items:center}
 .atalho-icone,.perfil-icone{display:grid;place-items:center}
 #acessibilidade-btn{left:auto;right:1rem;bottom:12.5rem}
 @media(max-width:760px){#acessibilidade-btn{right:.7rem;bottom:11rem}}
+#acessibilidade-btn{width:auto!important;left:auto!important;right:.7rem!important;bottom:11rem!important}
