@@ -557,5 +557,25 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
  ligar();
 })();
 </script>
+<script>
+(async function(){
+ try{
+  const r=await fetch('https://sudzkruktmppsofefrlh.supabase.co/rest/v1/instagram_posts?select=*&order=publicado_em.desc&limit=3',
+   {headers:{apikey:'sb_publishable_uZIpLolJEe22hmXqX33L5g_roE-nNDJ',
+             Authorization:'Bearer sb_publishable_uZIpLolJEe22hmXqX33L5g_roE-nNDJ'}});
+  const posts=await r.json();
+  if(!Array.isArray(posts)||!posts.length)return;
+  const trilhos=document.querySelectorAll('.fileira-destaques .trilho');
+  posts.forEach((p,n)=>{
+    const a=document.createElement('a');
+    a.href=p.permalink;a.target='_blank';a.rel='noopener';
+    a.innerHTML=p.imagem?`<img src="${p.imagem}" alt="Post no Instagram" loading="lazy">`
+      :'<span class="arte-texto cor-instagram"><b>Instagram</b><small>Ver post</small></span>';
+    const trilho=trilhos[n%trilhos.length];
+    trilho.insertBefore(a,trilho.children[Math.floor(trilho.children.length/2)]);
+  });
+ }catch(e){}
+})();
+</script>
 </body>
 </html>
