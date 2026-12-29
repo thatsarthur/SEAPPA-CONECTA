@@ -158,7 +158,7 @@ carregar().catch(() => { app.innerHTML = '<p class="erro">Não foi possível car
   document.documentElement.dataset.tema=escuro?'escuro':'claro';
   localStorage.setItem('seappa-tema',escuro?'escuro':'claro');rotulo();};})();
 </script>
-<button type="button" id="acessibilidade-btn" aria-label="Abrir acessibilidade em Libras">🤟 Libras</button>
+<button type="button" id="acessibilidade-btn" style="position:fixed;right:.7rem;bottom:11rem;left:auto;width:auto;z-index:70" aria-label="Abrir acessibilidade em Libras">🤟 Libras</button>
 <div vw class="enabled" id="vlibras-box" hidden><div vw-access-button class="active"></div>
 <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
 
