@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=19">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=20">
 </head>
 <body>
 <div class="barra-topo">
@@ -541,23 +541,6 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
  b.onclick=()=>scrollTo({top:0,behavior:'smooth'});})();
 </script>
 <script>
-(function(){
- function ligar(){
-  document.querySelectorAll('[data-fileira]').forEach(f=>{
-   if(f.dataset.ligado)return; f.dataset.ligado='1';
-   const wrap=f.parentElement;
-   wrap.querySelectorAll('[data-seta]').forEach(b=>b.onclick=()=>{
-     f.scrollBy({left:320*Number(b.dataset.seta),behavior:'smooth'});});
-   setInterval(()=>{ if(!document.body.contains(f))return;
-     if(f.scrollLeft+f.clientWidth>=f.scrollWidth-12) f.scrollTo({left:0,behavior:'smooth'});
-     else f.scrollBy({left:132,behavior:'smooth'}); },4000);
-  });
- }
- new MutationObserver(ligar).observe(document.body,{childList:true,subtree:true});
- ligar();
-})();
-</script>
-<script>
 (async function(){
  try{
   const r=await fetch('https://sudzkruktmppsofefrlh.supabase.co/rest/v1/instagram_posts?select=*&order=publicado_em.desc&limit=3',
@@ -575,6 +558,36 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
     trilho.insertBefore(a,trilho.children[Math.floor(trilho.children.length/2)]);
   });
  }catch(e){}
+})();
+</script>
+<script>
+(function(){
+ function ligar(){
+  document.querySelectorAll('.fileira-destaques').forEach(f=>{
+   if(f.dataset.ligado)return; f.dataset.ligado='1';
+   const trilho=f.querySelector('.trilho'); if(!trilho)return;
+   let x=0, pausado=false;
+   const metade=()=>trilho.scrollWidth/2;
+   f.addEventListener('pointerenter',()=>pausado=true);
+   f.addEventListener('pointerleave',()=>pausado=false);
+   f.addEventListener('touchstart',()=>pausado=true,{passive:true});
+   f.addEventListener('touchend',()=>setTimeout(()=>pausado=false,1500),{passive:true});
+   f.parentElement.querySelectorAll('[data-seta]').forEach(b=>b.onclick=()=>{
+     x-=320*Number(b.dataset.seta); });
+   (function andar(){
+     if(!pausado && document.body.contains(f)){
+       x-=0.55;
+       const m=metade();
+       if(m>0 && -x>=m) x+=m;
+       if(x>0) x-=m;
+       trilho.style.transform='translateX('+x+'px)';
+     }
+     requestAnimationFrame(andar);
+   })();
+  });
+ }
+ new MutationObserver(ligar).observe(document.body,{childList:true,subtree:true});
+ ligar();
 })();
 </script>
 </body>
