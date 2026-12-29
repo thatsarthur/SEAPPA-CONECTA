@@ -397,6 +397,7 @@ function formularioCAF() {
     <label class="linha"><input type="checkbox" name="documentos" required>Estou ciente dos documentos que preciso apresentar na visita</label>
     <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
+    <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber novidades da minha solicitação no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
     <p id="aviso" role="alert"></p><button>Agendar visita do CAF</button></form>`;
   aoEnviar($('#f'), async d => {
@@ -415,7 +416,7 @@ function formularioCAF() {
         '\nNascimento: ' + d.nascimento + ' | RG: ' + d.rg +
         '\nPonto de referência: ' + d.referencia +
         '\nData da visita: ' + d.data_visita + ' (' + d.periodo + ')' +
-        '\nCiente dos documentos: sim' + (anexos.length ? '\nAnexos: ' + anexos.join(' | ') : '')
+        '\nCiente dos documentos: sim' + '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não') + (anexos.length ? '\nAnexos: ' + anexos.join(' | ') : '')
     } }));
     app.innerHTML = `<section class="hero"><h1>Agendamento recebido</h1>
       <p>Anote ou fotografe estes dados. O código não será mostrado novamente.
@@ -440,6 +441,7 @@ function formulario(id) {
     <label>Descrição detalhada<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>
     <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
+    <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber novidades da minha solicitação no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este atendimento (LGPD).</p>
     <p id="aviso" role="alert"></p><button>Enviar solicitação</button></form>`;
   // Fieldset desativado não é validado nem enviado
@@ -450,6 +452,7 @@ function formulario(id) {
     if (!d.anonimo && !/^\d{10,11}$/.test(d.telefone)) throw Error('Informe o telefone com DDD.');
     const anexos = await enviarAnexos();
     if (anexos.length) d.descricao += '\nAnexos: ' + anexos.join(' | ');
+    d.descricao += '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não');
     const r = await q(db.rpc('registrar', { p: d }));
     app.innerHTML = `<section class="hero"><h1>Solicitação recebida</h1><p>Anote ou fotografe estes dados. O código não será mostrado novamente.</p></section>
       <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p><p>Código privado de consulta</p><p class="codigo">${h(r.codigo)}</p>
