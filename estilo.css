@@ -696,3 +696,20 @@ header nav{margin-left:0;align-items:center}
 .card-instagram b{font-size:1.1rem}
 .card-instagram span{font-weight:800}
 @media(max-width:760px){.grade-instagram{grid-template-columns:1fr}}
+
+/* Destaques no padrão Conecta Recife: banner + grade de artes */
+.grade-destaques{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-top:1rem}
+.grade-destaques a{border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgba(0,40,90,.18);
+  transition:transform .2s;display:block}
+.grade-destaques a:hover{transform:translateY(-5px) scale(1.02)}
+.grade-destaques img{width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.arte-texto{aspect-ratio:3/4;display:flex!important;flex-direction:column;align-items:center;
+  justify-content:center;gap:.6rem;color:#fff;text-decoration:none;text-align:center;padding:1rem}
+.arte-texto b{font-size:1.35rem;line-height:1.15}
+.arte-texto.cor-vermelho{background:linear-gradient(160deg,#c0392b,#7b1d12)}
+.arte-texto.cor-verde{background:linear-gradient(160deg,#0e9f6e,#065f46)}
+.arte-texto.cor-azul{background:linear-gradient(160deg,#1b8fe0,#0b3d6e)}
+.arte-texto.cor-laranja{background:linear-gradient(160deg,#f59e0b,#b45309)}
+.arte-texto.cor-instagram{background:linear-gradient(45deg,#fa7e1e,#d62976,#962fbf)}
+@media(max-width:900px){.grade-destaques{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.grade-destaques{grid-template-columns:repeat(2,1fr)}}
