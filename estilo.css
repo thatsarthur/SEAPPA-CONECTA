@@ -625,3 +625,47 @@ html[data-tema="escuro"] #tema-btn{background:#0d2a3f}
 /* Cabeçalho centralizado, sem buraco no meio */
 header{justify-content:center;gap:1rem 2.2rem;padding-left:1rem;padding-right:1rem}
 header nav{margin-left:0;align-items:center}
+
+/* Mobile primeiro: a maioria vai usar no celular */
+@media(max-width:760px){
+  body{font-size:16px}
+  header{position:sticky;top:0;padding:.6rem .8rem;gap:.4rem .8rem;justify-content:space-between}
+  header .logo img{height:38px;width:auto}
+  header nav{order:3;width:100%;justify-content:center;flex-wrap:wrap;gap:.2rem}
+  header nav a{padding:.42rem .7rem;font-size:.86rem}
+  #tema-btn{width:38px;height:38px}
+  main{padding:0 .9rem}
+  .hero,.hero-portal{padding:1.6rem 1.1rem;border-radius:20px}
+  .hero h1,.hero-portal h1{font-size:1.55rem;line-height:1.2}
+  .busca-grande{flex-direction:row}
+  .busca-grande input{font-size:1rem;min-width:0}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:none}
+  .chip{white-space:nowrap}
+  .atalhos{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  .atalhos a,.atalhos button{padding:1rem .7rem;text-align:center}
+  .grade-acessados{grid-template-columns:1fr 1fr;gap:.7rem}
+  .card-acessado{min-height:8.5rem;padding:1.2rem .7rem 1rem}
+  .card-acessado b{font-size:.98rem}
+  .areas,.perfis{display:grid;grid-template-columns:1fr;gap:.9rem}
+  .mais-acessados h2,.acompanhe-processo h2{font-size:1.6rem}
+  .acompanhe-processo{padding:1.8rem 1.1rem}
+  .acompanhe-processo form{flex-direction:column}
+  .acompanhe-processo input,.acompanhe-processo button{width:100%;padding:1rem}
+  form{padding:1.2rem 1rem}
+  input,select,textarea{font-size:16px;padding:.85rem}
+  form button[type=submit],form>button{width:100%;padding:1rem;font-size:1.05rem}
+  .detalhe-topo{padding:1.2rem}
+  .detalhe-topo h1{font-size:1.5rem}
+  .grade-anexos{grid-template-columns:1fr 1fr}
+  .rolagem{overflow-x:auto}
+  table{font-size:.88rem}
+  .flutuantes{right:.7rem;bottom:.7rem;gap:.5rem}
+  .flut-central{width:66px;height:66px;border-width:4px}
+  .flut-whats{width:52px;height:52px}
+  #voltar-topo{width:46px;height:46px}
+  .como-funciona div{display:grid;grid-template-columns:1fr;gap:.8rem}
+}
+@media(max-width:380px){
+  .grade-acessados,.atalhos{grid-template-columns:1fr 1fr}
+  .card-acessado small{display:none}
+}
