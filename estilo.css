@@ -769,3 +769,16 @@ header nav{margin-left:0;align-items:center}
 
 /* Carrossel controlado por JS, sem animação CSS conflitante */
 .fileira-destaques .trilho{animation:none!important}
+
+/* Setas minimalistas dentro do carrossel, sem sobra branca */
+.fileira-wrap{overflow:hidden;border-radius:14px}
+.seta-carrossel{width:34px;height:64px;border-radius:10px;background:rgba(255,255,255,.55);
+  border:0;box-shadow:none;backdrop-filter:blur(4px)}
+.seta-carrossel::before{width:9px;height:9px;border-top-width:2px;border-right-width:2px}
+.seta-carrossel.esquerda{left:6px}
+.seta-carrossel.direita{right:6px}
+.seta-carrossel.direita::before{margin-left:11px}
+.seta-carrossel.esquerda::before{margin-left:14px}
+.seta-carrossel:hover{background:rgba(11,95,165,.85)}
+.destaques{padding:0}
+.fileira-destaques{padding:.6rem 0}
