@@ -816,3 +816,14 @@ header nav{margin-left:0;align-items:center}
 .flutuantes #acessibilidade-btn{position:static!important;left:auto!important;right:auto!important;
   bottom:auto!important;width:auto!important;white-space:nowrap}
 .fileira-destaques .trilho{min-width:100%}
+
+/* Acompanhamento compacto no celular */
+.processo-caixa input{height:auto!important;min-height:0!important;padding:1rem 1.1rem!important;font-size:1rem}
+.processo-caixa{gap:.7rem}
+.processo{padding:2rem 1.2rem}
+@media(max-width:760px){
+  .processo{padding:1.6rem 1rem}
+  .processo-caixa{padding:1.1rem}
+  .processo-caixa input{padding:.9rem 1rem!important}
+  .processo-caixa button{padding:.95rem}
+}
