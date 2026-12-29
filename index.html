@@ -224,8 +224,31 @@ function inicio() {
     <button type="button" data-atalho="agricultura"><span class="atalho-icone trator"></span><b>Trator e máquinas</b><small>Para o produtor rural</small></button>
   </section>
 
-  <h2 class="titulo-secao">Mais procurados</h2>
-  <div class="mais-procurados" id="mais-procurados"></div>
+  <section class="mais-acessados">
+    <h2>Serviços mais acessados</h2>
+    <div class="grade-acessados">
+      <a href="#/caf">Cadastro do CAF</a>
+      <a href="#/novo/castracao">Solicitação de castração</a>
+      <a href="#/novo/maus_tratos">Denúncia de maus-tratos</a>
+      <a href="#/novo/trator">Trator e máquinas agrícolas</a>
+      <a href="#/novo/sementes">Distribuição de sementes</a>
+      <a href="#/novo/cad_pescador">Cadastro de pescador</a>
+    </div>
+  </section>
+
+  <div class="divisor-ondas" aria-hidden="true"></div>
+
+  <section class="acompanhe-processo">
+    <h2>Acompanhe um Processo</h2>
+    <p>Informe o número do protocolo e o código privado que você recebeu ao enviar a solicitação.</p>
+    <form id="form-processo">
+      <input name="p" required placeholder="Número do protocolo (SEP-2026-00001)" aria-label="Número do protocolo">
+      <input name="c" required placeholder="Código privado" aria-label="Código privado" autocomplete="off">
+      <button aria-label="Consultar processo">⌕</button>
+    </form>
+    <p id="aviso" role="alert"></p>
+    <div id="resultado-processo"></div>
+  </section>
 
   <h2 class="titulo-secao">Escolha uma área</h2>
   <div class="areas">
@@ -305,10 +328,13 @@ function inicio() {
   document.querySelectorAll('[data-atalho]').forEach(b => b.onclick = () => irParaArea(b.dataset.atalho));
   document.querySelectorAll('[data-perfil]').forEach(b => b.onclick = () => irParaArea(b.dataset.perfil));
 
-  const procurados = ['castra', 'maus-tratos', 'trator', 'sementes', 'pescador', 'veterin', 'abandonado', 'agricultor'];
-  const top = procurados.map(t => servicos.find(s => s.nome.toLowerCase().includes(t))).filter(Boolean);
-  $('#mais-procurados').innerHTML = (top.length ? top : servicos.slice(0, 8)).map(cartaoServico).join('');
-  ligarCartoes();
+  aoEnviar($('#form-processo'), async d => {
+    const r = await q(db.rpc('consultar', { p_protocolo: d.p, p_codigo: d.c }));
+    if (!r) throw Error('Protocolo ou código não conferem.');
+    $('#resultado-processo').innerHTML =
+      `<p><b>${h(r.servico || 'Solicitação')}</b> — status: <b>${h(r.status)}</b></p>` +
+      (r.criado_em ? `<p class="nota">Registrada em ${data(r.criado_em)}</p>` : '');
+  });
 
   const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
   const btnVoz = $('#busca-voz');
