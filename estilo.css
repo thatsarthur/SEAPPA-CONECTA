@@ -791,3 +791,10 @@ header nav{margin-left:0;align-items:center}
 #acessibilidade-btn:hover{transform:translateY(-3px) scale(1.04)}
 #vlibras-box[hidden]{display:none!important}
 @media(max-width:760px){#acessibilidade-btn{left:.7rem;bottom:.7rem;padding:.65rem 1rem;font-size:.9rem}}
+
+/* Carrossel limpo: sem setas, sem sobra */
+.destaques{max-width:100%;margin:1.8rem 0}
+.destaque-grande{margin:0 1rem}
+.fileira-wrap{border-radius:0}
+.fileira-destaques{padding:.5rem 0}
+.seta-carrossel{display:none!important}
