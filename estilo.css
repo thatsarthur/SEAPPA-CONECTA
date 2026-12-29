@@ -520,3 +520,27 @@ main{padding-top:1.6rem}
 .acompanhe-processo button{border-radius:12px;padding:0 1.8rem;font-weight:700;font-size:1rem;
   background:linear-gradient(135deg,#22c55e,#0e9f6e);transition:transform .15s}
 .acompanhe-processo button:hover{transform:scale(1.05)}
+
+/* Botões animados */
+@keyframes subir{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes brilho{from{left:-80%}to{left:130%}}
+@keyframes flutuar{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pulsar{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 16px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.card-acessado{animation:subir .55s cubic-bezier(.2,.9,.3,1.2) both}
+.grade-acessados .card-acessado:nth-child(2){animation-delay:.07s}
+.grade-acessados .card-acessado:nth-child(3){animation-delay:.14s}
+.grade-acessados .card-acessado:nth-child(4){animation-delay:.21s}
+.grade-acessados .card-acessado:nth-child(5){animation-delay:.28s}
+.grade-acessados .card-acessado:nth-child(6){animation-delay:.35s}
+.card-acessado::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:skewX(-20deg);pointer-events:none}
+.card-acessado:hover::after{animation:brilho .7s ease}
+.card-acessado .atalho-icone{animation:flutuar 2.6s ease-in-out infinite}
+.card-acessado:active{transform:scale(.96)}
+.acompanhe-processo button{animation:pulsar 2s infinite}
+.acompanhe-processo button:active{transform:scale(.95)}
+.atalhos a,.atalhos button,.chip,.area-card,.perfis button{transition:transform .18s ease,box-shadow .18s ease}
+.atalhos a:hover,.atalhos button:hover,.perfis button:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(0,25,70,.25)}
+.atalhos a:active,.atalhos button:active,.chip:active,.area-card:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.card-acessado,.card-acessado .atalho-icone,.acompanhe-processo button{animation:none}}
