@@ -746,3 +746,11 @@ header nav{margin-left:0;align-items:center}
 @media(max-width:760px){.fileira-destaques a{flex-basis:104px}
   .fileira-destaques img,.fileira-destaques .arte-texto{width:104px;height:132px}
   .destaque-grande img{aspect-ratio:16/7}}
+
+/* Carrossel fluido contínuo */
+@keyframes deslizar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fileira-destaques{overflow:hidden;scroll-behavior:auto}
+.fileira-destaques .trilho{display:flex;gap:.7rem;width:max-content;
+  animation:deslizar 28s linear infinite;will-change:transform}
+.fileira-wrap:nth-of-type(2) .trilho{animation-duration:34s;animation-direction:reverse}
+.fileira-destaques:hover .trilho,.fileira-destaques:active .trilho{animation-play-state:paused}
