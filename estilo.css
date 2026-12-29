@@ -754,3 +754,15 @@ header nav{margin-left:0;align-items:center}
   animation:deslizar 28s linear infinite;will-change:transform}
 .fileira-wrap:nth-of-type(2) .trilho{animation-duration:34s;animation-direction:reverse}
 .fileira-destaques:hover .trilho,.fileira-destaques:active .trilho{animation-play-state:paused}
+
+/* Setas elegantes do carrossel */
+.seta-carrossel{width:44px;height:44px;background:rgba(255,255,255,.92);color:#0b5fa5;
+  border:1px solid #d7e6f5;backdrop-filter:blur(6px);font-size:0;
+  box-shadow:0 10px 26px rgba(0,50,110,.22)}
+.seta-carrossel::before{content:"";display:block;width:11px;height:11px;margin:auto;
+  border-top:3px solid #0b5fa5;border-right:3px solid #0b5fa5}
+.seta-carrossel.direita::before{transform:rotate(45deg);margin-left:14px}
+.seta-carrossel.esquerda::before{transform:rotate(-135deg);margin-left:18px}
+.seta-carrossel:hover{background:#0b5fa5;transform:translateY(-50%) scale(1.1)}
+.seta-carrossel:hover::before{border-color:#fff}
+.seta-carrossel:active{transform:translateY(-50%) scale(.94)}
