@@ -2,6 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Serviços da Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana-PE: solicite pelo celular e acompanhe com protocolo.">
+<meta name="theme-color" content="#0b5fa5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SEAPPA Conecta">
+<meta property="og:title" content="SEAPPA Conecta — Goiana-PE">
+<meta property="og:description" content="Agricultura, Pesca e Proteção Animal num só lugar: solicite o serviço e acompanhe sua solicitação com protocolo.">
+<meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
+<meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
+<meta name="twitter:card" content="summary">
 <title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
@@ -107,26 +116,45 @@ function cartaoServico(s) {
 }
 
 const semAcento = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Busca do jeito que o cidadão digita: sem acento, com ou sem hífen
+// ("maus tratos" = "maus-tratos") e por frase ("quero castrar meu gato").
+const normalizar = t => semAcento(t).replace(/[^a-z0-9]+/g, ' ').trim();
+const PALAVRAS_VAZIAS = new Set(['a','o','e','de','do','da','dos','das','em','no','na','nos','nas',
+  'um','uma','meu','minha','pra','para','quero','preciso','solicitar','solicito','como','onde']);
 const SINONIMOS = {
-  'cachorro': 'animal', 'gato': 'animal', 'pet': 'animal', 'vacina': 'veterinário',
-  'carteira': 'pescador', 'defeso': 'pesca', 'muda': 'sementes', 'ração': 'animal',
-  'boi': 'agricultura', 'gado': 'agricultura', 'roça': 'agricultura', 'plantio': 'sementes',
-  'peixe': 'pesca', 'barco': 'pesca', 'feira': 'agricultura', 'maltratar': 'maus-tratos'
+  'cachorro': 'animal', 'cachorros': 'animal', 'gato': 'animal', 'gatos': 'animal', 'pet': 'animal',
+  'castrar': 'castracao', 'castra': 'castracao', 'vacina': 'veterinario', 'vacinas': 'veterinario',
+  'doente': 'veterinario', 'ferido': 'veterinario', 'carteira': 'pescador', 'defeso': 'pesca',
+  'muda': 'sementes', 'mudas': 'sementes', 'racao': 'animal', 'boi': 'agricultura',
+  'gado': 'agricultura', 'roca': 'agricultura', 'plantio': 'sementes', 'peixe': 'pesca',
+  'barco': 'pesca', 'feira': 'agricultura', 'maltratar': 'maus tratos', 'maltratando': 'maus tratos',
+  'denunciar': 'maus tratos', 'denuncia': 'maus tratos', 'abandono': 'abandonado',
+  'tratores': 'trator', 'maquina': 'trator', 'maquinas': 'trator'
 };
+function buscarServicos(daArea) {
+  const palavras = normalizar(termoBusca).split(' ').filter(p => p && !PALAVRAS_VAZIAS.has(p));
+  if (!palavras.length) return daArea;
+  const pontuados = daArea.map(s => {
+    const nome = normalizar(s.nome);
+    const resto = normalizar((INFO_SETORES[s.setor_id]?.nome || '') + ' ' + descricaoServico(s));
+    let pontos = 0, casadas = 0;
+    for (const palavra of palavras) {
+      const alvo = SINONIMOS[palavra] || palavra;
+      if (nome.includes(alvo)) { pontos += 3; casadas++; }
+      else if (resto.includes(alvo)) { pontos += 1; casadas++; }
+    }
+    return { s, pontos, casadas };
+  }).filter(x => x.pontos > 0);
+  // Frase completa primeiro: quem casa todas as palavras vem na frente;
+  // se ninguém casar tudo, mostra os parciais em vez de lista vazia.
+  const completos = pontuados.filter(x => x.casadas === palavras.length);
+  const escolhidos = completos.length ? completos : pontuados;
+  return escolhidos.sort((a, b) => b.casadas - a.casadas || b.pontos - a.pontos).map(x => x.s);
+}
 function listaServicos() {
-  const termo = semAcento(termoBusca.trim());
   const daArea = servicos.filter(s => !filtroSetor || s.setor_id === filtroSetor);
-  if (!termo) return gradeServicos(daArea);
-  let achados = daArea.filter(s => semAcento(s.nome).includes(termo));
-  if (!achados.length) {
-    let oficial = termo;
-    for (const [popular, alvo] of Object.entries(SINONIMOS))
-      if (termo.includes(popular)) oficial = alvo;
-    achados = daArea.filter(s =>
-      semAcento(s.nome).includes(semAcento(oficial)) ||
-      semAcento(INFO_SETORES[s.setor_id]?.nome || '') === semAcento(oficial) ||
-      semAcento(descricaoServico(s)).includes(semAcento(oficial)));
-  }
+  if (!normalizar(termoBusca)) return gradeServicos(daArea);
+  const achados = buscarServicos(daArea);
   if (!achados.length) return `<p class="vazio">Nenhum serviço encontrado para “${h(termoBusca)}”.
     Tente outra palavra — por exemplo: castração, cachorro, sementes, trator ou pescador.</p>`;
   return gradeServicos(achados);
@@ -135,18 +163,9 @@ function gradeServicos(lista) {
   return `<div class="servicos-lista">${lista.map(cartaoServico).join('')}</div>`;
 }
 function contarResultados() {
-  const termo = semAcento(termoBusca.trim());
   const daArea = servicos.filter(s => !filtroSetor || s.setor_id === filtroSetor);
-  if (!termo) return daArea.length;
-  let n = daArea.filter(s => semAcento(s.nome).includes(termo)).length;
-  if (n) return n;
-  let oficial = termo;
-  for (const [popular, alvo] of Object.entries(SINONIMOS))
-    if (termo.includes(popular)) oficial = alvo;
-  return daArea.filter(s =>
-    semAcento(s.nome).includes(semAcento(oficial)) ||
-    semAcento(INFO_SETORES[s.setor_id]?.nome || '') === semAcento(oficial) ||
-    semAcento(descricaoServico(s)).includes(semAcento(oficial))).length;
+  if (!normalizar(termoBusca)) return daArea.length;
+  return buscarServicos(daArea).length;
 }
 
 function abrirServico(id) {
