@@ -782,3 +782,12 @@ header nav{margin-left:0;align-items:center}
 .seta-carrossel:hover{background:rgba(11,95,165,.85)}
 .destaques{padding:0}
 .fileira-destaques{padding:.6rem 0}
+
+/* Acessibilidade Libras abre e fecha */
+#acessibilidade-btn{position:fixed;left:1rem;bottom:1rem;z-index:70;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#1b8fe0,#0b5fa5);color:#fff;font-weight:800;
+  padding:.8rem 1.2rem;border-radius:999px;box-shadow:0 12px 28px rgba(0,60,140,.35);
+  transition:transform .18s}
+#acessibilidade-btn:hover{transform:translateY(-3px) scale(1.04)}
+#vlibras-box[hidden]{display:none!important}
+@media(max-width:760px){#acessibilidade-btn{left:.7rem;bottom:.7rem;padding:.65rem 1rem;font-size:.9rem}}

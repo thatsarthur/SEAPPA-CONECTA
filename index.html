@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=21">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=22">
 </head>
 <body>
 <div class="barra-topo">
@@ -524,7 +524,8 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
   document.documentElement.dataset.tema=escuro?'escuro':'claro';
   localStorage.setItem('seappa-tema',escuro?'escuro':'claro');rotulo();};})();
 </script>
-<div vw class="enabled"><div vw-access-button class="active"></div>
+<button type="button" id="acessibilidade-btn" aria-label="Abrir acessibilidade em Libras">🤟 Libras</button>
+<div vw class="enabled" id="vlibras-box" hidden><div vw-access-button class="active"></div>
 <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
 <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
 <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
@@ -590,5 +591,10 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
  ligar();
 })();
 </script>
-</body>
+<script>
+(function(){const b=document.getElementById('acessibilidade-btn'),box=document.getElementById('vlibras-box');
+ if(b&&box)b.onclick=()=>{const abrir=box.hidden;box.hidden=!abrir;
+  b.textContent=abrir?'✕ Fechar Libras':'🤟 Libras';
+  b.setAttribute('aria-label',abrir?'Fechar acessibilidade em Libras':'Abrir acessibilidade em Libras');};})();
+</script></body>
 </html>
