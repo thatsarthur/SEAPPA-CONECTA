@@ -329,6 +329,51 @@ function inicio() {
   };
 }
 
+function formularioCAF() {
+  app.innerHTML = `<h1>Agendamento do CAF</h1>
+  <p class="nota">O cadastro do CAF é feito <b>presencialmente, na sua localidade</b>, pelo engenheiro agrônomo da SEAPPA.
+  Preencha abaixo para agendar a visita. Atendimento <b>somente para moradores de Goiana-PE</b>.</p>
+  <section><h2>Separe estes documentos para o dia da visita</h2><ul>
+    <li>Documentos pessoais de <b>todos os ocupantes</b> da propriedade rural</li>
+    <li>Comprovante de <b>posse ou propriedade</b> da terra</li>
+    <li>Comprovante de <b>renda</b> da unidade rural</li>
+    <li>Documento de <b>georreferenciamento</b> com pelo menos um ponto</li>
+  </ul></section>
+  <form id="f">
+    ${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
+    ${campo('nascimento','Data de nascimento','required type="date"')}
+    ${campo('cpf','CPF','required inputmode="numeric"')}
+    ${campo('rg','RG','required maxlength="20"')}
+    ${campo('telefone','Telefone com DDD (WhatsApp)','required type="tel"')}
+    ${campo('comunidade','Comunidade ou localidade em Goiana-PE','required maxlength="120"')}
+    ${campo('endereco','Endereço da propriedade','required maxlength="300"')}
+    ${campo('referencia','Ponto de referência','required maxlength="200"')}
+    ${campo('preferencia','Dia e período de preferência para a visita','maxlength="120" placeholder="Ex.: terça de manhã"')}
+    <label class="linha"><input type="checkbox" name="goiana" required>Confirmo que moro em Goiana-PE</label>
+    <label class="linha"><input type="checkbox" name="documentos" required>Estou ciente dos documentos que preciso apresentar na visita</label>
+    <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
+    <p id="aviso" role="alert"></p><button>Agendar visita do CAF</button></form>`;
+  aoEnviar($('#f'), async d => {
+    if (!cpfValido(dig(d.cpf))) throw Error('CPF inválido.');
+    if (!/^\d{10,11}$/.test(dig(d.telefone))) throw Error('Informe o telefone com DDD.');
+    const r = await q(db.rpc('registrar', { p: {
+      servico: 'caf', anonimo: false, nome: d.nome, cpf: dig(d.cpf),
+      telefone: dig(d.telefone), comunidade: d.comunidade, endereco: d.endereco,
+      descricao: 'AGENDAMENTO CAF — visita do agrônomo à localidade (Goiana-PE).' +
+        '\nNascimento: ' + d.nascimento + ' | RG: ' + d.rg +
+        '\nPonto de referência: ' + d.referencia +
+        '\nPreferência de visita: ' + (d.preferencia || 'sem preferência') +
+        '\nCiente dos documentos: sim'
+    } }));
+    app.innerHTML = `<section class="hero"><h1>Agendamento recebido</h1>
+      <p>Anote ou fotografe estes dados. O código não será mostrado novamente.
+      A equipe entrará em contato para confirmar o dia da visita.</p></section>
+      <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p>
+      <p>Código privado de consulta</p><p class="codigo">${h(r.codigo)}</p>
+      <p>Registrado em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
+  });
+}
+
 function formulario(id) {
   const s = servicos.find(x => x.id === id);
   if (!s) return inicio();
@@ -382,7 +427,7 @@ async function rota() {
   const [, pagina, id] = location.hash.split('/');
   try {
     if (!servicos.length) servicos = await q(db.from('servicos').select('*'));
-    if (pagina === 'caf') formulario('caf');
+    if (pagina === 'caf') formularioCAF();
     else if (pagina === 'novo') formulario(id);
     else if (pagina === 'consulta') consulta();
     else if (pagina === 'entrar') await conta();
