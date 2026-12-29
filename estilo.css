@@ -827,3 +827,10 @@ header nav{margin-left:0;align-items:center}
   .processo-caixa input{padding:.9rem 1rem!important}
   .processo-caixa button{padding:.95rem}
 }
+
+/* Banner CAF inteiro no celular, sem recorte */
+.destaque-grande img{object-fit:cover}
+@media(max-width:760px){
+  .destaque-grande{aspect-ratio:auto}
+  .destaque-grande img{width:100%;height:auto;object-fit:contain}
+}
