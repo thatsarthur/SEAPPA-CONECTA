@@ -810,3 +810,9 @@ header nav{margin-left:0;align-items:center}
 #acessibilidade-btn{left:auto;right:1rem;bottom:12.5rem}
 @media(max-width:760px){#acessibilidade-btn{right:.7rem;bottom:11rem}}
 #acessibilidade-btn{width:auto!important;left:auto!important;right:.7rem!important;bottom:11rem!important}
+
+/* Correção 29/12 noite: Libras dentro da pilha flutuante (sem sobrepor a Central)
+   e fileiras do carrossel sempre mais largas que a tela (sem sobra branca) */
+.flutuantes #acessibilidade-btn{position:static!important;left:auto!important;right:auto!important;
+  bottom:auto!important;width:auto!important;white-space:nowrap}
+.fileira-destaques .trilho{min-width:100%}

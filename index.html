@@ -524,11 +524,11 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
   document.documentElement.dataset.tema=escuro?'escuro':'claro';
   localStorage.setItem('seappa-tema',escuro?'escuro':'claro');rotulo();};})();
 </script>
-<button type="button" id="acessibilidade-btn" style="position:fixed;right:.7rem;bottom:11rem;left:auto;width:auto;z-index:70" aria-label="Abrir acessibilidade em Libras">🤟 Libras</button>
 <div vw class="enabled" id="vlibras-box" hidden><div vw-access-button class="active"></div>
 <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
 
 <div class="flutuantes">
+  <button type="button" id="acessibilidade-btn" aria-label="Abrir acessibilidade em Libras">🤟 Libras</button>
   <a class="flut-central" href="https://wa.me/5581988940123?text=Ol%C3%A1!%20Vim%20pelo%20SEAPPA%20Conecta%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener" aria-label="Central de atendimento da SEAPPA">
     <small>CENTRAL</small><b>SEAPPA</b></a>
   <button type="button" id="voltar-topo" aria-label="Voltar ao topo">↑</button>
@@ -566,6 +566,9 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
   document.querySelectorAll('.fileira-destaques').forEach(f=>{
    if(f.dataset.ligado)return; f.dataset.ligado='1';
    const trilho=f.querySelector('.trilho'); if(!trilho)return;
+   const base=[...trilho.children]; let guarda=0;
+   while(trilho.scrollWidth < f.clientWidth*2.2 && guarda++<12)
+     base.forEach(c=>trilho.appendChild(c.cloneNode(true)));
    let x=0, pausado=false;
    const metade=()=>trilho.scrollWidth/2;
    f.addEventListener('pointerenter',()=>pausado=true);
