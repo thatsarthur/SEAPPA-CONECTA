@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=6">
+<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body>
   <a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a>
@@ -81,22 +81,48 @@ async function detalhe(id) {
   const s = await q(db.from('solicitacoes').select('*').eq('id', id).single());
   const hist = await q(db.from('historico').select('*').eq('solicitacao_id', id).order('id'));
   const edita = eu.papel !== 'gestor';
-  app.innerHTML = `<button class="link" id="voltar">Voltar à lista</button><h1>${s.protocolo}</h1>
-  <p>${h(nomeDe(servicos, s.servico_id))}<br>${h(s.nome || 'Anônimo')} ${h(s.telefone)} ${h(s.email)} ${s.cpf ? 'CPF ' + h(s.cpf) : ''}<br>
-  ${h(s.comunidade)}, ${h(s.endereco)}</p><p class="texto">${h(s.descricao)}</p>
+  const descricaoLimpa = (s.descricao || '').split('\n').filter(l => !l.startsWith('Anexos: ')).join('\n');
+  const corStatus = { 'Recebida':'#1b8fe0','Em análise':'#f59e0b','Em atendimento':'#8b5cf6',
+    'Aguardando informações':'#e05252','Concluída':'#0e9f6e','Indeferida':'#6b7280' }[s.status] || '#1b8fe0';
+  app.innerHTML = `<button class="link" id="voltar">← Voltar à lista</button>
+  <section class="detalhe-topo">
+    <div><small>Protocolo</small><h1>${s.protocolo}</h1>
+    <p>${h(nomeDe(servicos, s.servico_id))}</p></div>
+    <span class="pill-status" style="background:${corStatus}">${h(s.status)}</span>
+  </section>
+  <section class="detalhe-grade">
+    <div class="info-card"><small>Solicitante</small><b>${h(s.nome || 'Anônimo')}</b>
+      <span>${h(s.telefone || '')} ${h(s.email || '')}</span>
+      ${s.cpf ? `<span>CPF ${h(s.cpf)}</span>` : ''}</div>
+    <div class="info-card"><small>Local</small><b>${h(s.comunidade || '-')}</b>
+      <span>${h(s.endereco || '')}</span></div>
+    <div class="info-card"><small>Recebida em</small><b>${data(s.criado_em)}</b>
+      <span>Responsável: ${h(nomeDe(equipe, s.responsavel_id) || 'sem responsável')}</span></div>
+  </section>
+  <section class="info-card descricao-card"><small>Descrição</small>
+    <p class="texto">${h(descricaoLimpa)}</p></section>
   <div id="anexos"></div>
   ${edita ? `<form id="f"><label>Status<select name="status">${STATUS.map(t => `<option ${t === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label>Responsável<select name="responsavel_id">${opcoes(equipe.map(p => [p.id, p.nome]), s.responsavel_id, 'Sem responsável')}</select></label>
     <label>Registro<textarea name="texto" rows="3" maxlength="4000"></textarea></label>
     <label>Tipo do registro<select name="tipo"><option value="observacao">Observação interna</option><option value="providencia">Providência (visível ao cidadão)</option></select></label>
     <p id="aviso" role="alert"></p><button>Salvar</button></form>` : ''}
-  <h2>Histórico</h2><ul>${hist.map(x => `<li>${data(x.criado_em)}, ${h(nomeDe(equipe, x.autor_id) || 'Sistema/cidadão')}: ${h(x.texto)} ${x.publico ? '(público)' : '(interno)'}</li>`).join('')}</ul>`;
+  <h2>Histórico</h2>
+  <ol class="linha-tempo">${hist.map(x => `<li><b>${data(x.criado_em)}</b> — ${h(nomeDe(equipe, x.autor_id) || 'Sistema/cidadão')}
+    <span class="pill-mini">${x.publico ? 'público' : 'interno'}</span><br>${h(x.texto)}</li>`).join('') || '<li>Sem registros ainda.</li>'}</ol>`;
   $('#voltar').onclick = () => carregar();
   const linhaAnexos = (s.descricao || '').split('\n').find(l => l.startsWith('Anexos: '));
   if (linhaAnexos) {
     const caminhos = linhaAnexos.slice(8).split(' | ');
-    $('#anexos').innerHTML = '<h2>Anexos</h2>' + caminhos.map((c, n) =>
-      `<p><button type="button" class="link" data-anexo="${h(c)}">📎 Abrir anexo ${n + 1}: ${h(c.split('/').pop())}</button></p>`).join('');
+    $('#anexos').innerHTML = '<h2>Anexos</h2><div class="grade-anexos">' + caminhos.map((c, n) =>
+      `<button type="button" class="anexo-card" data-anexo="${h(c)}">
+        <span class="anexo-mini" data-mini="${h(c)}">📎</span>
+        <b>${h(c.split('/').pop())}</b><small>Toque para abrir</small></button>`).join('') + '</div>';
+    document.querySelectorAll('[data-mini]').forEach(async el => {
+      if (!/\.(png|jpe?g|webp|gif)$/i.test(el.dataset.mini)) return;
+      const { data: assinado } = await db.storage.from('anexos').createSignedUrl(el.dataset.mini, 3600);
+      if (assinado) el.innerHTML = `<img src="${assinado.signedUrl}" alt="Miniatura do anexo">`;
+    });
     document.querySelectorAll('[data-anexo]').forEach(b => b.onclick = async () => {
       const { data: assinado, error } = await db.storage.from('anexos')
         .createSignedUrl(b.dataset.anexo, 3600);
