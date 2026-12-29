@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=16">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=17">
 </head>
 <body>
 <div class="barra-topo">
@@ -212,7 +212,7 @@ function inicio() {
       <button type="button" class="chip ativo" data-setor="">Todos os serviços</button>
       ${Object.entries(INFO_SETORES).map(([id, i]) =>
         `<button type="button" class="chip" data-setor="${id}">${i.nome}</button>`).join('')}
-    </div>
+    </div><button type="button" class="seta-carrossel direita" data-seta="1" aria-label="Avançar">›</button></div>
   </section>
 
   <section class="atalhos" aria-label="Atalhos rápidos">
@@ -228,8 +228,8 @@ function inicio() {
   <section class="destaques">
     <h2>Destaques</h2>
     <a class="destaque-grande" href="#/caf"><img src="destaque-caf.webp" alt="Cadastro do CAF — agende a visita do agrônomo"></a>
-    <div class="fileira-destaques" data-fileira><a href="#/novo/castracao"><img src="destaque-castracao.webp" alt="Castração" loading="lazy"></a><a href="#/novo/trator"><img src="destaque-trator.webp" alt="Trator e máquinas" loading="lazy"></a><a href="https://www.instagram.com/seappa_goiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@seappa_goiana</b><small>Post no Instagram</small></span></a><a href="#/novo/maus_tratos"><span class="arte-texto cor-vermelho"><b>DENUNCIAR MAUS-TRATOS</b><small>Pode ser anônimo</small></span></a><a href="#/novo/cad_pescador"><img src="destaque-pescador.webp" alt="Cadastro de pescador" loading="lazy"></a><a href="#/novo/castracao"><img src="destaque-castracao.webp" alt="Castração" loading="lazy"></a><a href="#/novo/trator"><img src="destaque-trator.webp" alt="Trator e máquinas" loading="lazy"></a><a href="https://www.instagram.com/seappa_goiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@seappa_goiana</b><small>Post no Instagram</small></span></a><a href="#/novo/maus_tratos"><span class="arte-texto cor-vermelho"><b>DENUNCIAR MAUS-TRATOS</b><small>Pode ser anônimo</small></span></a><a href="#/novo/cad_pescador"><img src="destaque-pescador.webp" alt="Cadastro de pescador" loading="lazy"></a></div>
-    <div class="fileira-destaques" data-fileira><a href="https://www.instagram.com/clinica_veterinariagoiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@clinica_veterinariagoiana</b><small>Post no Instagram</small></span></a><a href="#/novo/sementes"><span class="arte-texto cor-verde"><b>SEMENTES</b><small>Distribuição</small></span></a><a href="#/novo/veterinario"><span class="arte-texto cor-azul"><b>ATENDIMENTO VETERINÁRIO</b><small>Clínica de Goiana</small></span></a><a href="#/caf"><img src="destaque-caf.webp" alt="Cadastro do CAF" loading="lazy"></a><a href="#/novo/assistencia"><span class="arte-texto cor-laranja"><b>ASSISTÊNCIA TÉCNICA</b><small>Produtor rural</small></span></a><a href="https://www.instagram.com/clinica_veterinariagoiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@clinica_veterinariagoiana</b><small>Post no Instagram</small></span></a><a href="#/novo/sementes"><span class="arte-texto cor-verde"><b>SEMENTES</b><small>Distribuição</small></span></a><a href="#/novo/veterinario"><span class="arte-texto cor-azul"><b>ATENDIMENTO VETERINÁRIO</b><small>Clínica de Goiana</small></span></a><a href="#/caf"><img src="destaque-caf.webp" alt="Cadastro do CAF" loading="lazy"></a><a href="#/novo/assistencia"><span class="arte-texto cor-laranja"><b>ASSISTÊNCIA TÉCNICA</b><small>Produtor rural</small></span></a></div>
+    <div class="fileira-wrap"><button type="button" class="seta-carrossel esquerda" data-seta="-1" aria-label="Voltar">‹</button><div class="fileira-destaques" data-fileira><a href="#/novo/castracao"><img src="destaque-castracao.webp" alt="Castração" loading="lazy"></a><a href="#/novo/trator"><img src="destaque-trator.webp" alt="Trator e máquinas" loading="lazy"></a><a href="https://www.instagram.com/seappa_goiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@seappa_goiana</b><small>Post no Instagram</small></span></a><a href="#/novo/maus_tratos"><img src="destaque-denuncia.webp" alt="Denunciar maus-tratos" loading="lazy"></a><a href="#/novo/cad_pescador"><img src="destaque-pescador.webp" alt="Cadastro de pescador" loading="lazy"></a><a href="#/novo/castracao"><img src="destaque-castracao.webp" alt="Castração" loading="lazy"></a><a href="#/novo/trator"><img src="destaque-trator.webp" alt="Trator e máquinas" loading="lazy"></a><a href="https://www.instagram.com/seappa_goiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@seappa_goiana</b><small>Post no Instagram</small></span></a><a href="#/novo/maus_tratos"><img src="destaque-denuncia.webp" alt="Denunciar maus-tratos" loading="lazy"></a><a href="#/novo/cad_pescador"><img src="destaque-pescador.webp" alt="Cadastro de pescador" loading="lazy"></a></div><button type="button" class="seta-carrossel direita" data-seta="1" aria-label="Avançar">›</button></div>
+    <div class="fileira-wrap"><button type="button" class="seta-carrossel esquerda" data-seta="-1" aria-label="Voltar">‹</button><div class="fileira-destaques" data-fileira><a href="https://www.instagram.com/clinica_veterinariagoiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@clinica_veterinariagoiana</b><small>Post no Instagram</small></span></a><a href="#/novo/sementes"><img src="destaque-sementes.webp" alt="Sementes" loading="lazy"></a><a href="#/novo/veterinario"><img src="destaque-veterinario.webp" alt="Atendimento veterinário" loading="lazy"></a><a href="#/caf"><img src="destaque-caf.webp" alt="Cadastro do CAF" loading="lazy"></a><a href="#/novo/assistencia"><img src="destaque-assistencia.webp" alt="Assistência técnica rural" loading="lazy"></a><a href="https://www.instagram.com/clinica_veterinariagoiana" target=_blank rel=noopener><span class="arte-texto cor-instagram"><b>@clinica_veterinariagoiana</b><small>Post no Instagram</small></span></a><a href="#/novo/sementes"><img src="destaque-sementes.webp" alt="Sementes" loading="lazy"></a><a href="#/novo/veterinario"><img src="destaque-veterinario.webp" alt="Atendimento veterinário" loading="lazy"></a><a href="#/caf"><img src="destaque-caf.webp" alt="Cadastro do CAF" loading="lazy"></a><a href="#/novo/assistencia"><img src="destaque-assistencia.webp" alt="Assistência técnica rural" loading="lazy"></a></div>
   </section>
 
   <section class="mais-acessados">
@@ -541,10 +541,21 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
  b.onclick=()=>scrollTo({top:0,behavior:'smooth'});})();
 </script>
 <script>
-(function(){document.querySelectorAll('[data-fileira]').forEach((f,n)=>{
- setInterval(()=>{const passo=160;
-  if(f.scrollLeft+f.clientWidth>=f.scrollWidth-10)f.scrollTo({left:0,behavior:'smooth'});
-  else f.scrollBy({left:passo,behavior:'smooth'});},4000+n*700);});})();
+(function(){
+ function ligar(){
+  document.querySelectorAll('[data-fileira]').forEach(f=>{
+   if(f.dataset.ligado)return; f.dataset.ligado='1';
+   const wrap=f.parentElement;
+   wrap.querySelectorAll('[data-seta]').forEach(b=>b.onclick=()=>{
+     f.scrollBy({left:320*Number(b.dataset.seta),behavior:'smooth'});});
+   setInterval(()=>{ if(!document.body.contains(f))return;
+     if(f.scrollLeft+f.clientWidth>=f.scrollWidth-12) f.scrollTo({left:0,behavior:'smooth'});
+     else f.scrollBy({left:132,behavior:'smooth'}); },4000);
+  });
+ }
+ new MutationObserver(ligar).observe(document.body,{childList:true,subtree:true});
+ ligar();
+})();
 </script>
 </body>
 </html>

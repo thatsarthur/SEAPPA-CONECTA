@@ -729,3 +729,20 @@ header nav{margin-left:0;align-items:center}
 .fileira-destaques .arte-texto b{font-size:.92rem;word-break:break-word}
 @media(max-width:760px){.fileira-destaques a{flex-basis:118px}
   .fileira-destaques img,.fileira-destaques .arte-texto{width:118px;height:150px}}
+
+/* Destaques menores, com setas */
+.destaques{max-width:1080px}
+.destaque-grande img{aspect-ratio:9/2}
+.fileira-wrap{position:relative}
+.fileira-destaques a{flex-basis:122px}
+.fileira-destaques img,.fileira-destaques .arte-texto{width:122px;height:154px}
+.seta-carrossel{position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+  width:38px;height:38px;border-radius:50%;border:0;background:#1673e6;color:#fff;
+  font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 8px 20px rgba(0,60,140,.4);
+  transition:transform .15s,background .15s}
+.seta-carrossel:hover{background:#0b5fa5;transform:translateY(-50%) scale(1.12)}
+.seta-carrossel.esquerda{left:-8px}
+.seta-carrossel.direita{right:-8px}
+@media(max-width:760px){.fileira-destaques a{flex-basis:104px}
+  .fileira-destaques img,.fileira-destaques .arte-texto{width:104px;height:132px}
+  .destaque-grande img{aspect-ratio:16/7}}
