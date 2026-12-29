@@ -347,6 +347,7 @@ function formularioCAF() {
     ${campo('telefone','Telefone com DDD (WhatsApp)','required type="tel"')}
     ${campo('comunidade','Comunidade ou localidade em Goiana-PE','required maxlength="120"')}
     ${campo('endereco','Endereço da propriedade','required maxlength="300"')}
+    ${campo('numero','Número da casa','required maxlength="20" placeholder="Ex.: 123 ou s/n"')}
     ${campo('referencia','Ponto de referência','required maxlength="200"')}
     ${campo('data_visita','Data da visita (segunda a sexta)','required type="date"')}
     <label>Período<select name="periodo"><option value="manhã">Manhã</option><option value="tarde">Tarde</option></select></label>
@@ -365,7 +366,7 @@ function formularioCAF() {
     if (vagas >= 5) throw Error('Esse dia já fechou os 5 agendamentos. Escolha outra data.');
     const r = await q(db.rpc('registrar', { p: {
       servico: 'caf', anonimo: false, nome: d.nome, cpf: dig(d.cpf),
-      telefone: dig(d.telefone), comunidade: d.comunidade, endereco: d.endereco,
+      telefone: dig(d.telefone), comunidade: d.comunidade, endereco: d.endereco + ', nº ' + d.numero,
       descricao: 'AGENDAMENTO CAF — visita do agrônomo à localidade (Goiana-PE).' +
         '\nNascimento: ' + d.nascimento + ' | RG: ' + d.rg +
         '\nPonto de referência: ' + d.referencia +
