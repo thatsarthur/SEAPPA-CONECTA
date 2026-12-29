@@ -84,6 +84,7 @@ async function detalhe(id) {
   app.innerHTML = `<button class="link" id="voltar">Voltar à lista</button><h1>${s.protocolo}</h1>
   <p>${h(nomeDe(servicos, s.servico_id))}<br>${h(s.nome || 'Anônimo')} ${h(s.telefone)} ${h(s.email)} ${s.cpf ? 'CPF ' + h(s.cpf) : ''}<br>
   ${h(s.comunidade)}, ${h(s.endereco)}</p><p class="texto">${h(s.descricao)}</p>
+  <div id="anexos"></div>
   ${edita ? `<form id="f"><label>Status<select name="status">${STATUS.map(t => `<option ${t === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label>Responsável<select name="responsavel_id">${opcoes(equipe.map(p => [p.id, p.nome]), s.responsavel_id, 'Sem responsável')}</select></label>
     <label>Registro<textarea name="texto" rows="3" maxlength="4000"></textarea></label>
@@ -91,6 +92,18 @@ async function detalhe(id) {
     <p id="aviso" role="alert"></p><button>Salvar</button></form>` : ''}
   <h2>Histórico</h2><ul>${hist.map(x => `<li>${data(x.criado_em)}, ${h(nomeDe(equipe, x.autor_id) || 'Sistema/cidadão')}: ${h(x.texto)} ${x.publico ? '(público)' : '(interno)'}</li>`).join('')}</ul>`;
   $('#voltar').onclick = () => carregar();
+  const linhaAnexos = (s.descricao || '').split('\n').find(l => l.startsWith('Anexos: '));
+  if (linhaAnexos) {
+    const caminhos = linhaAnexos.slice(8).split(' | ');
+    $('#anexos').innerHTML = '<h2>Anexos</h2>' + caminhos.map((c, n) =>
+      `<p><button type="button" class="link" data-anexo="${h(c)}">📎 Abrir anexo ${n + 1}: ${h(c.split('/').pop())}</button></p>`).join('');
+    document.querySelectorAll('[data-anexo]').forEach(b => b.onclick = async () => {
+      const { data: assinado, error } = await db.storage.from('anexos')
+        .createSignedUrl(b.dataset.anexo, 3600);
+      if (error) return alert('Não foi possível abrir o anexo.');
+      window.open(assinado.signedUrl, '_blank');
+    });
+  }
   if (edita) aoEnviar($('#f'), async d => {
     await q(db.from('solicitacoes').update({ status: d.status, responsavel_id: d.responsavel_id || null }).eq('id', id).select().single());
     if (d.texto.trim()) await q(db.from('historico').insert({ solicitacao_id: id, tipo: d.tipo, texto: d.texto.trim(), publico: d.tipo === 'providencia' }));

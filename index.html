@@ -355,6 +355,21 @@ function inicio() {
   };
 }
 
+async function enviarAnexos() {
+  const input = $('#anexos');
+  const arquivos = input ? [...input.files] : [];
+  if (arquivos.length > 3) throw Error('No máximo 3 arquivos por solicitação.');
+  const caminhos = [];
+  for (const arq of arquivos) {
+    if (arq.size > 5 * 1024 * 1024) throw Error('Arquivo "' + arq.name + '" passa de 5 MB.');
+    const caminho = crypto.randomUUID() + '/' + arq.name.replace(/[^\w.\- ]/g, '_');
+    const { error } = await db.storage.from('anexos').upload(caminho, arq);
+    if (error) throw Error('Não foi possível enviar o anexo "' + arq.name + '". Tente de novo.');
+    caminhos.push(caminho);
+  }
+  return caminhos;
+}
+
 function formularioCAF() {
   app.innerHTML = `<h1>Agendamento do CAF</h1>
   <p class="nota">O cadastro do CAF é feito <b>presencialmente, na sua localidade</b>, pelo engenheiro agrônomo da SEAPPA.
@@ -380,6 +395,8 @@ function formularioCAF() {
     <p class="nota">São no máximo <b>5 agendamentos por dia</b>, de segunda a sexta. Sábado e domingo não há visita.</p>
     <label class="linha"><input type="checkbox" name="goiana" required>Confirmo que moro em Goiana-PE</label>
     <label class="linha"><input type="checkbox" name="documentos" required>Estou ciente dos documentos que preciso apresentar na visita</label>
+    <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
+      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
     <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
     <p id="aviso" role="alert"></p><button>Agendar visita do CAF</button></form>`;
   aoEnviar($('#f'), async d => {
@@ -390,6 +407,7 @@ function formularioCAF() {
     if (dia < new Date(new Date().toDateString())) throw Error('Escolha uma data a partir de hoje.');
     const vagas = await q(db.rpc('contar_agendamentos_caf', { p_data: d.data_visita }));
     if (vagas >= 5) throw Error('Esse dia já fechou os 5 agendamentos. Escolha outra data.');
+    const anexos = await enviarAnexos();
     const r = await q(db.rpc('registrar', { p: {
       servico: 'caf', anonimo: false, nome: d.nome, cpf: dig(d.cpf),
       telefone: dig(d.telefone), comunidade: d.comunidade, endereco: d.endereco + ', nº ' + d.numero,
@@ -397,7 +415,7 @@ function formularioCAF() {
         '\nNascimento: ' + d.nascimento + ' | RG: ' + d.rg +
         '\nPonto de referência: ' + d.referencia +
         '\nData da visita: ' + d.data_visita + ' (' + d.periodo + ')' +
-        '\nCiente dos documentos: sim'
+        '\nCiente dos documentos: sim' + (anexos.length ? '\nAnexos: ' + anexos.join(' | ') : '')
     } }));
     app.innerHTML = `<section class="hero"><h1>Agendamento recebido</h1>
       <p>Anote ou fotografe estes dados. O código não será mostrado novamente.
@@ -420,6 +438,8 @@ function formulario(id) {
     ${campo('comunidade','Comunidade ou localidade','required maxlength="120"')}
     ${campo('endereco', s.setor_id === 'animal' ? 'Local da ocorrência e ponto de referência' : 'Endereço ou localização','required maxlength="300"')}
     <label>Descrição detalhada<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>
+    <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
+      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
     <p class="nota">Seus dados são usados somente para este atendimento (LGPD).</p>
     <p id="aviso" role="alert"></p><button>Enviar solicitação</button></form>`;
   // Fieldset desativado não é validado nem enviado
@@ -428,6 +448,8 @@ function formulario(id) {
     d.servico = id; d.anonimo = !!d.anonimo; d.telefone = dig(d.telefone); d.cpf = dig(d.cpf);
     if (cad && !cpfValido(d.cpf)) throw Error('CPF inválido.');
     if (!d.anonimo && !/^\d{10,11}$/.test(d.telefone)) throw Error('Informe o telefone com DDD.');
+    const anexos = await enviarAnexos();
+    if (anexos.length) d.descricao += '\nAnexos: ' + anexos.join(' | ');
     const r = await q(db.rpc('registrar', { p: d }));
     app.innerHTML = `<section class="hero"><h1>Solicitação recebida</h1><p>Anote ou fotografe estes dados. O código não será mostrado novamente.</p></section>
       <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p><p>Código privado de consulta</p><p class="codigo">${h(r.codigo)}</p>
