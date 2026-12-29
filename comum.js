@@ -53,11 +53,14 @@ function telaLogin(depois, modo) {
     <label class="linha"><input type="checkbox" name="novo" id="novo">${servidor ? 'Solicitar cadastro de servidor' : 'Criar minha conta de cidadão'}</label>
     <fieldset id="cadastro" hidden>
       ${campo('nome','Nome completo','maxlength="120" autocomplete="name"')}
-      ${servidor ? campo('matricula','Matrícula funcional','maxlength="30"') + campo('cargo','Cargo / função','maxlength="80"') +
-        `<label>Setor onde trabalha<select name="setor_solicitado">
-           <option value="agricultura">Agricultura</option>
-           <option value="pesca">Pesca</option>
-           <option value="animal">Proteção Animal</option>
+      ${servidor ? campo('matricula','Matrícula funcional','maxlength="30"') + `<label>Sua função na secretaria<select name="funcao" required>
+           <option value="agronomo_caf">Engenheiro agrônomo — com cadastro do CAF</option>
+           <option value="agronomo">Engenheiro agrônomo — sem CAF</option>
+           <option value="ambiental">Engenheiro ambiental</option>
+           <option value="pesca">Engenheiro de pesca / Diretor de pesca</option>
+           <option value="diretor_agricultura">Diretor de agricultura</option>
+           <option value="secretaria">Secretaria</option>
+           <option value="secretario">Secretário</option>
          </select></label>` : ''}
     </fieldset>
     <p id="aviso" role="alert"></p><button id="btn">Entrar</button></form>
@@ -92,8 +95,7 @@ function telaLogin(depois, modo) {
         nome: d.nome.trim(),
         tipo_conta: servidor ? 'servidor' : 'cidadao',
         matricula: d.matricula || null,
-        cargo: d.cargo || null,
-        setor_solicitado: d.setor_solicitado || null
+        funcao: d.funcao || null
       } }
     });
     if (error) {
@@ -117,7 +119,7 @@ function telaLogin(depois, modo) {
       if (data.session) {
         const { error: e2 } = await db.rpc('solicitar_acesso_servidor', {
           p_nome: d.nome.trim(), p_matricula: d.matricula || null,
-          p_cargo: d.cargo || null, p_setor: d.setor_solicitado || null
+          p_cargo: d.funcao || null, p_setor: null
         });
         if (e2) throw Error('Conta criada, mas o pedido de acesso não foi registrado. Avise o administrador.');
       }

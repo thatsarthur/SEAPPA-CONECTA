@@ -47,9 +47,8 @@ async function painel() {
   const pendentes = eu.papel === 'admin'
     ? await q(db.from('perfis').select('*').eq('acesso_status', 'pendente').order('nome')) : [];
   app.innerHTML = `${pendentes.length ? `<section><h2>Cadastros de servidores aguardando aprovação (${pendentes.length})</h2>
-    <div class="rolagem"><table><tr><th>Nome</th><th>Matrícula</th><th>Cargo</th><th>Setor solicitado</th><th>Aprovar como</th><th></th></tr>
-    ${pendentes.map(p => `<tr><td>${h(p.nome)}</td><td>${h(p.matricula || '-')}</td><td>${h(p.cargo || '-')}</td>
-      <td>${h(p.setor_solicitado || '-')}</td>
+    <div class="rolagem"><table><tr><th>Nome</th><th>Matrícula</th><th>Função</th><th>Aprovar como</th><th></th></tr>
+    ${pendentes.map(p => `<tr><td>${h(p.nome)}</td><td>${h(p.matricula || '-')}</td><td>${h({agronomo_caf:'Engenheiro agrônomo (com CAF)',agronomo:'Engenheiro agrônomo (sem CAF)',ambiental:'Engenheiro ambiental',pesca:'Engenheiro de pesca / Diretor de pesca',diretor_agricultura:'Diretor de agricultura',secretaria:'Secretaria',secretario:'Secretário'}[p.funcao || p.cargo] || p.cargo || '-')}</td>
       <td><select id="papel-${p.id}"><option value="servidor">Servidor</option><option value="gestor">Gestor</option><option value="admin">Administrador</option></select></td>
       <td><button data-aprovar="${p.id}">Aprovar</button> <button class="link" data-recusar="${p.id}">Recusar</button></td></tr>`).join('')}
     </table></div></section>` : ''}<div class="numeros"><div><b>${v.length}</b>Total</div>${STATUS.map(t => `<div><b>${v.filter(s => s.status === t).length}</b>${t}</div>`).join('')}</div>

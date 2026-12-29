@@ -25,7 +25,8 @@
 </div>
 <header>
   <a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a>
-  <nav><a href="#/">Serviços</a><a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a></nav>
+  <nav><a href="#/">Serviços</a><a href="#/caf">Cadastro do CAF</a>
+    <a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a></nav>
 </header>
 <main id="app">Carregando…</main>
 <footer class="rodape">
@@ -215,6 +216,7 @@ function inicio() {
   </section>
 
   <section class="atalhos" aria-label="Atalhos rápidos">
+    <a href="#/caf"><span class="atalho-icone folha"></span><b>Cadastro do CAF</b><small>Agricultura familiar</small></a>
     <a href="#/consulta"><span class="atalho-icone protocolo"></span><b>Acompanhar solicitação</b><small>Com protocolo e código</small></a>
     <a href="#/entrar"><span class="atalho-icone pessoa"></span><b>Área do cidadão</b><small>Entrar ou criar conta</small></a>
     <a href="admin.html"><span class="atalho-icone painel"></span><b>Área do servidor</b><small>Painel da equipe SEAPPA</small></a>
@@ -380,7 +382,8 @@ async function rota() {
   const [, pagina, id] = location.hash.split('/');
   try {
     if (!servicos.length) servicos = await q(db.from('servicos').select('*'));
-    if (pagina === 'novo') formulario(id);
+    if (pagina === 'caf') formulario('caf');
+    else if (pagina === 'novo') formulario(id);
     else if (pagina === 'consulta') consulta();
     else if (pagina === 'entrar') await conta();
     else inicio();
