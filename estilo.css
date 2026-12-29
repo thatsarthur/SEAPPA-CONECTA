@@ -585,3 +585,20 @@ nav a:last-child{background:linear-gradient(135deg,#1b8fe0,#0b5fa5);color:#fff}
 form{background:#fff;border:1px solid var(--borda);box-shadow:var(--sombra-suave)}
 input,select,textarea{background:#fbfdff;color:var(--texto);border:1px solid var(--borda)}
 footer,.rodape{background:linear-gradient(135deg,#0b3d6e,#0b5fa5);color:#fff}
+
+/* Tema escuro opcional (botão 🌙/☀️, lembrado no aparelho) */
+#tema-btn{background:#e8f3fd;border:1px solid var(--borda);border-radius:999px;
+  width:42px;height:42px;font-size:1.1rem;cursor:pointer;transition:transform .2s}
+#tema-btn:hover{transform:rotate(20deg) scale(1.1)}
+html[data-tema="escuro"]{color-scheme:dark;--fundo:#071826;--superficie:#0d2a3f;
+  --texto:#eaf5fc;--texto-suave:#a9c6d8;--borda:#1d435f}
+html[data-tema="escuro"] body{background:
+  radial-gradient(700px 380px at 110% -60px,rgba(0,174,239,.16),transparent 60%),#071826}
+html[data-tema="escuro"] header{background:rgba(7,24,38,.92)}
+html[data-tema="escuro"] nav a{color:var(--texto-suave)}
+html[data-tema="escuro"] .barra-institucional{background:#0a2236}
+html[data-tema="escuro"] .info-card,html[data-tema="escuro"] .anexo-card,
+html[data-tema="escuro"] form{background:var(--superficie)}
+html[data-tema="escuro"] input,html[data-tema="escuro"] select,
+html[data-tema="escuro"] textarea{background:#0a2236;color:var(--texto)}
+html[data-tema="escuro"] #tema-btn{background:#0d2a3f}

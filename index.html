@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=8">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=9">
 </head>
 <body>
 <div class="barra-topo">
@@ -26,7 +26,7 @@
 <header>
   <a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a>
   <nav><a href="#/">Serviços</a><a href="#/caf">Cadastro do CAF</a>
-    <a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a></nav>
+    <a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button></nav>
 </header>
 <main id="app">Carregando…</main>
 <footer class="rodape">
@@ -503,5 +503,14 @@ onhashchange = () => { fecharModal(); rota(); }; rota();
     window.SEAPPA_SUPABASE_PUBLISHABLE_KEY
   );
 </script>
-</body>
+<script>
+(function(){const salvo=localStorage.getItem('seappa-tema');
+ if(salvo==='escuro')document.documentElement.dataset.tema='escuro';
+ const b=document.getElementById('tema-btn');
+ const rotulo=()=>{if(b)b.textContent=document.documentElement.dataset.tema==='escuro'?'☀️':'🌙';};
+ rotulo();
+ if(b)b.onclick=()=>{const escuro=document.documentElement.dataset.tema!=='escuro';
+  document.documentElement.dataset.tema=escuro?'escuro':'claro';
+  localStorage.setItem('seappa-tema',escuro?'escuro':'claro');rotulo();};})();
+</script></body>
 </html>
