@@ -1123,3 +1123,15 @@ main#app{padding-top:0!important;margin-top:0!important}
     linear-gradient(180deg,#0b6fd8,#0b4fd8)!important}
   .hero-texto{padding:2.6rem 1.4rem 21rem!important}
 }
+
+/* Destaques na proporção da referência: banner largo + cartões iguais */
+.destaques{max-width:1180px}
+.destaque-grande img{aspect-ratio:2.7/1!important;object-fit:cover}
+.fileira-destaques{gap:.55rem;padding:.35rem 0}
+.fileira-destaques a{flex:0 0 calc((100% - 3.85rem)/8);border-radius:8px}
+.fileira-destaques img,.fileira-destaques .arte-texto{
+  width:100%!important;height:auto!important;aspect-ratio:4/5;object-fit:cover}
+@media(max-width:760px){
+  .destaque-grande img{aspect-ratio:2.2/1!important}
+  .fileira-destaques a{flex-basis:31%}
+}
