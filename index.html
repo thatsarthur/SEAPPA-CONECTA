@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=62">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=63">
 </head>
 <body>
 <div class="barra-topo">
@@ -675,6 +675,24 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
    f.addEventListener('pointerleave',()=>pausado=false);
    f.addEventListener('touchstart',()=>pausado=true,{passive:true});
    f.addEventListener('touchend',()=>setTimeout(()=>pausado=false,1500),{passive:true});
+   let arrastando=false,iniX=0,iniPos=0,mexeu=false;
+   const normalizar=()=>{const m=metade();if(m>0){while(-x>=m)x+=m;while(x>0)x-=m;}};
+   f.addEventListener('pointerdown',e=>{arrastando=true;mexeu=false;iniX=e.clientX;iniPos=x;pausado=true;});
+   window.addEventListener('pointermove',e=>{
+     if(!arrastando)return;
+     const dx=e.clientX-iniX;
+     if(Math.abs(dx)>6)mexeu=true;
+     x=iniPos+dx;normalizar();
+     trilho.style.transform='translateX('+x+'px)';
+   });
+   window.addEventListener('pointerup',()=>{
+     if(!arrastando)return;arrastando=false;
+     setTimeout(()=>pausado=false,1200);
+   });
+   f.addEventListener('click',e=>{
+     if(mexeu){e.preventDefault();e.stopPropagation();mexeu=false;}
+   },true);
+   f.querySelectorAll('img').forEach(im=>im.draggable=false);
    f.parentElement.querySelectorAll('[data-seta]').forEach(b=>b.onclick=()=>{
      x-=320*Number(b.dataset.seta); });
    (function andar(){

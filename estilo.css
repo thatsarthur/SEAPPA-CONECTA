@@ -1166,3 +1166,7 @@ main#app{padding-top:0!important;margin-top:0!important}
 
 html,body{overflow-x:hidden}
 @media(min-width:821px){.atalhos{grid-template-columns:repeat(3,1fr)!important}}
+
+.fileira-destaques{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fileira-destaques:active{cursor:grabbing}
+.fileira-destaques img{-webkit-user-drag:none}
