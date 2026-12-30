@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=58">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=59">
 </head>
 <body>
 <div class="barra-topo">
@@ -524,7 +524,11 @@ function formulario(id) {
   const s = servicos.find(x => x.id === id);
   if (!s) return inicio();
   const cad = id.startsWith('cad_');
-  app.innerHTML = `<h1>${h(s.nome)}</h1><form id="f">
+  app.innerHTML = `<h1>${h(s.nome)}</h1>${['castracao','veterinario'].includes(id) ? `<section class="clinica-info"><h2>Clínica Veterinária de Goiana</h2>
+      <p>📍 Av. André Vidal de Negreiros, 50 — em frente ao Ciretran<br>
+      🕗 Funcionamento: 08h às 16h<br>
+      💬 WhatsApp: <a href="https://wa.me/5581973066979" target="_blank" rel="noopener">(81) 97306-6979</a> ·
+      <a href="https://www.google.com/maps/search/?api=1&query=Av.+Andr%C3%A9+Vidal+de+Negreiros%2C+50%2C+Goiana-PE" target="_blank" rel="noopener">Como chegar</a></p></section>` : ''}<form id="f">
     ${s.anonimo ? '<label class="linha"><input type="checkbox" name="anonimo" id="anon">Fazer denúncia anônima</label>' : ''}
     <fieldset id="ident">${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
     ${cad ? campo('cpf','CPF','required inputmode="numeric"') : ''}

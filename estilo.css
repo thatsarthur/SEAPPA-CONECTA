@@ -1146,3 +1146,8 @@ main#app{padding-top:0!important;margin-top:0!important}
 
 .destaque-grande img{aspect-ratio:4.6/1!important;object-position:center}
 @media(max-width:760px){.destaque-grande img{aspect-ratio:3.2/1!important}}
+
+.clinica-info{background:#eef7ff;border:1px solid #cfe6ff;border-radius:14px;
+  padding:1rem 1.2rem;margin:1rem 0}
+.clinica-info h2{margin:.1rem 0 .5rem;font-size:1.15rem}
+.clinica-info p{margin:0;line-height:1.7}
