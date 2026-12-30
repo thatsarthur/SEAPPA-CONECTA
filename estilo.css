@@ -1170,3 +1170,16 @@ html,body{overflow-x:hidden}
 .fileira-destaques{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .fileira-destaques:active{cursor:grabbing}
 .fileira-destaques img{-webkit-user-drag:none}
+
+/* Libras fácil de entender: mãozinhas + palavra */
+#acessibilidade-btn{width:auto!important;min-width:0!important;height:52px!important;
+  aspect-ratio:auto!important;border-radius:999px!important;padding:0 1.1rem!important;
+  display:flex!important;align-items:center;gap:.45rem;font-size:1.05rem!important;font-weight:800}
+#acessibilidade-btn span{font-size:1.45rem;line-height:1}
+/* Leitura fácil pra todo mundo */
+body{font-size:18px;line-height:1.55}
+button,input,select,textarea{font-size:1rem}
+form button{min-height:56px;font-size:1.1rem;font-weight:800}
+label{font-weight:700}
+.nota{font-size:1rem}
+.codigo{font-size:1.6rem!important;font-weight:900;letter-spacing:.04em}
