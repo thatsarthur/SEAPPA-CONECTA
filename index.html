@@ -529,6 +529,8 @@ function formulario(id) {
     <fieldset id="ident">${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
     ${cad ? campo('cpf','CPF','required inputmode="numeric"') : ''}
     ${campo('telefone','Telefone com DDD','required type="tel"')}${campo('email','E-mail (opcional)','type="email"')}</fieldset>
+    ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date"') +
+      '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
     ${campo('comunidade','Comunidade ou localidade','required maxlength="120"')}
     ${campo('endereco', s.setor_id === 'animal' ? 'Local da ocorrência e ponto de referência' : 'Endereço ou localização','required maxlength="300"')}
     <label>Descrição detalhada<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>
@@ -543,6 +545,15 @@ function formulario(id) {
     d.servico = id; d.anonimo = !!d.anonimo; d.telefone = dig(d.telefone); d.cpf = dig(d.cpf);
     if (cad && !cpfValido(d.cpf)) throw Error('CPF inválido.');
     if (!d.anonimo && !/^\d{10,11}$/.test(d.telefone)) throw Error('Informe o telefone com DDD.');
+    if (id === 'castracao') {
+      const dia = new Date(d.data_castracao + 'T12:00:00');
+      if (![3, 4].includes(dia.getDay())) throw Error('Castração só às quartas e quintas. Escolha uma dessas datas.');
+      if (dia < new Date(new Date().toDateString())) throw Error('Escolha uma data a partir de hoje.');
+      const vagas = await q(db.rpc('contar_castracoes', { p_data: d.data_castracao }));
+      if (vagas >= 10) throw Error('Esse dia já fechou as 10 castrações. Escolha outra quarta ou quinta.');
+      d.descricao = 'Data da castração: ' + d.data_castracao + '\n' + d.descricao;
+      delete d.data_castracao;
+    }
     const anexos = await enviarAnexos();
     if (anexos.length) d.descricao += '\nAnexos: ' + anexos.join(' | ');
     d.descricao += '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não');
