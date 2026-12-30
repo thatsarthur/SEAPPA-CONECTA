@@ -493,7 +493,7 @@ function formularioCAF() {
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber novidades da minha solicitação no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
-    <p id="aviso" role="alert"></p><button>Agendar visita do CAF</button></form>`;
+    <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Agendar visita do CAF</button></form>`;
   aoEnviar($('#f'), async d => {
     if (!cpfValido(dig(d.cpf))) throw Error('CPF inválido.');
     if (!/^\d{10,11}$/.test(dig(d.telefone))) throw Error('Informe o telefone com DDD.');
@@ -536,7 +536,7 @@ function formulario(id) {
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber novidades da minha solicitação no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este atendimento (LGPD).</p>
-    <p id="aviso" role="alert"></p><button>Enviar solicitação</button></form>`;
+    <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Enviar solicitação</button></form>`;
   // Fieldset desativado não é validado nem enviado
   if (s.anonimo) $('#anon').onchange = e => { $('#ident').disabled = $('#ident').hidden = e.target.checked; };
   aoEnviar($('#f'), async d => {
@@ -696,5 +696,5 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
   b.setAttribute('aria-expanded',aberto);};
  document.querySelectorAll('header nav a').forEach(a=>a.onclick=()=>{
   document.body.classList.remove('menu-aberto');});})();
-</script></body>
+</script><script src="https://www.google.com/recaptcha/api.js" async defer></script></body>
 </html>

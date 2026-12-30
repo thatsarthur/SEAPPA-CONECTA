@@ -10,7 +10,19 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   }
 });
 
+const RECAPTCHA_SITE_KEY = ''; // chave pública do reCAPTCHA (preencher após criar no Google)
 const $ = s => document.querySelector(s);
+async function tokenCaptcha() {
+  if (!RECAPTCHA_SITE_KEY) return null;
+  if (!window.grecaptcha) throw Error('Verificação de segurança carregando. Tente de novo em instantes.');
+  const t = grecaptcha.getResponse();
+  if (!t) throw Error('Confirme que você não é um robô.');
+  return t;
+}
+function caixaCaptcha() {
+  return RECAPTCHA_SITE_KEY
+    ? '<div class="g-recaptcha" data-sitekey="' + RECAPTCHA_SITE_KEY + '"></div>' : '';
+}
 const app = $('#app');
 const h = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const dig = v => String(v || '').replace(/\D/g, '');
@@ -71,7 +83,7 @@ function telaLogin(depois, modo) {
            <option value="secretario">Secretário</option>
          </select></label>` : ''}
     </fieldset>
-    <p id="aviso" role="alert"></p><button id="btn">Entrar</button></form>
+    <p id="aviso" role="alert"></p>${caixaCaptcha()}<button id="btn">Entrar</button></form>
     <p class="nota">${servidor
       ? 'É cidadão? <a href="index.html#/entrar">Acesse a área do cidadão</a>.'
       : 'É servidor da SEAPPA? <a href="admin.html">Acesse a área do servidor</a>.'}</p>`;
@@ -92,7 +104,7 @@ function telaLogin(depois, modo) {
     else localStorage.removeItem('seappa-cpf-salvo');
     const cred = { email: dig(d.cpf) + '@cpf.seappa.invalid', password: d.senha };
     if (!d.novo) {
-      const { error } = await db.auth.signInWithPassword(cred);
+      const { error } = await db.auth.signInWithPassword({ ...cred, options: { captchaToken: await tokenCaptcha() } });
       if (error) {
         const m = (error.message || '').toLowerCase();
         if (m.includes('not confirmed'))
