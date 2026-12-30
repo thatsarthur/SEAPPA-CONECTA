@@ -1101,3 +1101,11 @@ main#app{padding-top:0!important;margin-top:0!important}
     linear-gradient(180deg,#38b6f6,#0b4fd8)!important}
   .hero-texto{padding:2.6rem 1.4rem 19rem!important}
 }
+
+/* Hero PC azul forte */
+.hero-portal{background:url('hero-banner.webp') center/cover no-repeat,
+  linear-gradient(100deg,#0b6fd8,#0b4fd8)!important}
+@media(max-width:820px){
+  .hero-portal{background:url('hero-mobile.webp') center bottom/cover no-repeat,
+    linear-gradient(180deg,#0b6fd8,#0b4fd8)!important}
+}
