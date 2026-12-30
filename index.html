@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=34">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=35">
 </head>
 <body>
 <div class="barra-topo">
@@ -275,11 +275,7 @@ function inicio() {
       <button type="button" id="busca-voz" aria-label="Buscar falando" title="Buscar falando" aria-label="Buscar falando"></button>
     </label>
     <p id="busca-retorno" class="busca-retorno" role="status" aria-live="polite"></p>
-    <div class="chips" role="group" aria-label="Filtrar por área">
-      <button type="button" class="chip ativo" data-setor="">Todos os serviços</button>
-      ${Object.entries(INFO_SETORES).map(([id, i]) =>
-        `<button type="button" class="chip" data-setor="${id}">${i.nome}</button>`).join('')}
-    </div></div>
+    </div>
   </section>
 
   <section class="atalhos" aria-label="Atalhos rápidos">
@@ -325,16 +321,23 @@ function inicio() {
     <div id="resultado-processo"></div>
   </section>
 
-  <h2 class="titulo-secao">Escolha uma área</h2>
-  <div class="areas">
-    ${Object.entries(INFO_SETORES).map(([id, i]) => `
-      <button type="button" class="area-card cor-${i.cor}" data-area="${id}">
-        <img class="area-foto" src="${id === 'animal' ? 'protecao-animal' : id}.webp" alt="" loading="lazy"><span class="area-icone" aria-hidden="true">${icone(i.icone)}</span>
-        <b>${i.nome}</b><small>${i.resumo}</small>
-        <span class="area-qtd">${servicos.filter(s => s.setor_id === id).length} serviços</span>
-        <span class="area-link">Ver serviços ›</span>
-      </button>`).join('')}
-  </div>
+  <section class="categorias">
+    <h2>Categorias de Serviços</h2>
+    <div class="grade-categorias">
+      <button type="button" data-area="agricultura"><span>🌱</span><b>Agricultura</b></button>
+      <button type="button" data-area="pesca"><span>🐟</span><b>Pesca</b></button>
+      <button type="button" data-area="animal"><span>🐾</span><b>Proteção Animal</b></button>
+      <a href="#/caf"><span>📋</span><b>Cadastro do CAF</b></a>
+      <a href="#/novo/maus_tratos"><span>🚨</span><b>Denúncias</b></a>
+      <a href="#/novo/castracao"><span>🐶</span><b>Castração</b></a>
+      <a href="#/novo/trator"><span>🚜</span><b>Máquinas e Trator</b></a>
+      <a href="#/novo/sementes"><span>🌾</span><b>Sementes</b></a>
+      <a href="#/novo/assistencia"><span>🧑‍🌾</span><b>Assistência Técnica</b></a>
+      <a href="#/novo/cad_pescador"><span>🎣</span><b>Cadastro de Pescador</b></a>
+      <a href="#/novo/cad_agricultor"><span>👨‍🌾</span><b>Cadastro de Agricultor</b></a>
+      <a href="#/consulta"><span>🔎</span><b>Acompanhar Solicitação</b></a>
+    </div>
+  </section>
 
   <h2 class="titulo-secao" id="titulo-servicos">Serviços</h2>
   <div id="lista-servicos">${listaServicos()}</div>
