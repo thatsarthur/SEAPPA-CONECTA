@@ -1155,3 +1155,10 @@ main#app{padding-top:0!important;margin-top:0!important}
 /* Banner CAF na altura de uma fileira do carrossel */
 .destaque-grande img{aspect-ratio:6.7/1!important;object-fit:cover;object-position:center 38%}
 @media(max-width:760px){.destaque-grande img{aspect-ratio:2.6/1!important}}
+
+/* Banner alinhado ao carrossel, bordas retas */
+.destaques{max-width:none;padding:0}
+.destaques h2{text-align:center}
+.destaque-grande{border-radius:0;margin:0}
+.destaque-grande img{border-radius:0}
+.fileira-destaques a,.fileira-destaques img,.fileira-destaques .arte-texto{border-radius:0!important}
