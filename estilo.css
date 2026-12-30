@@ -894,3 +894,8 @@ header nav{margin-left:0;align-items:center}
 @media(max-width:900px){.grade-categorias{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.grade-categorias{grid-template-columns:repeat(2,1fr);gap:.7rem}
   .categorias h2{font-size:1.6rem}}
+
+/* Categorias uniformes */
+.grade-categorias{grid-auto-rows:1fr}
+.grade-categorias>*{width:100%;height:100%;align-content:center;min-height:132px}
+#lista-servicos[hidden],#titulo-servicos[hidden]{display:none!important}
