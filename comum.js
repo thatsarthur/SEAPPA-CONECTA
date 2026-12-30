@@ -30,12 +30,12 @@ function aviso(msg, erro = true) {
 function aoEnviar(form, fn) {
   form.onsubmit = async e => {
     e.preventDefault();
-    const b = form.querySelector('button');
-    b.disabled = true;
+    const b = form.querySelector('button[type="submit"],button:not([type])');
+    if (b) b.disabled = true;
     aviso('Aguarde…', false);
     try { await fn(Object.fromEntries(new FormData(form))); }
     catch (x) { aviso(x.message || 'Não foi possível concluir. Tente novamente.'); }
-    b.disabled = false;
+    if (b) b.disabled = false;
   };
 }
 async function q(p) { const { data, error } = await p; if (error) throw error; return data; }

@@ -5,14 +5,13 @@
 <title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=46">
 </head>
 <body>
-  <a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a>
-</header>
+<div style="padding:10px 18px"><a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a></div>
 <header><a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a><b>Painel interno</b><nav><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button><a href="#" id="sair">Sair</a></nav></header>
 <main id="app">Carregando…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="comum.js"></script>
 <script>
-let eu, lista = [], equipe = [], servicos = [], filtro = {};
+let eu, lista = [], equipe = [], servicos = [], filtro = {}, totalSolicitacoes = 0;
 const nomeDe = (l, id) => l.find(x => x.id === id)?.nome || '';
 const opcoes = (itens, atual, vazio) => `<option value="">${vazio}</option>` +
   itens.map(([v, t]) => `<option value="${h(v)}" ${v === atual ? 'selected' : ''}>${h(t)}</option>`).join('');
@@ -27,13 +26,9 @@ async function carregar() {
       : '<p class="erro">Sua conta não tem acesso ao painel. Se você é servidor, solicite o cadastro na área do servidor.</p>';
     return;
   }
-  // Busca em blocos para os indicadores não pararem no limite de 1000 linhas
-  lista = [];
-  for (let i = 0; ; i += 1000) {
-    const bloco = await q(db.from('solicitacoes').select('*').order('criado_em', { ascending: false }).range(i, i + 999));
-    lista.push(...bloco);
-    if (bloco.length < 1000) break;
-  }
+  lista = await q(db.from('solicitacoes').select('*').order('criado_em', { ascending: false }).limit(1000));
+  const { count } = await db.from('solicitacoes').select('id', { count: 'exact', head: true });
+  totalSolicitacoes = count ?? lista.length;
   equipe = await q(db.from('perfis').select('id,nome,papel').neq('papel', 'cidadao'));
   servicos = await q(db.from('servicos').select('*'));
   painel();
@@ -42,7 +37,7 @@ async function carregar() {
 async function painel() {
   const f = filtro;
   const v = lista.filter(s => (!f.setor || s.setor_id === f.setor) && (!f.servico || s.servico_id === f.servico)
-    && (!f.status || s.status === f.status) && (!f.com || s.comunidade.toLowerCase().includes(f.com.toLowerCase()))
+    && (!f.status || s.status === f.status) && (!f.com || (s.comunidade||'').toLowerCase().includes(f.com.toLowerCase()))
     && (!f.de || new Date(s.criado_em) >= new Date(f.de + 'T00:00')) && (!f.ate || new Date(s.criado_em) <= new Date(f.ate + 'T23:59:59')));
   const pendentes = eu.papel === 'admin'
     ? await q(db.from('perfis').select('*').eq('acesso_status', 'pendente').order('nome')) : [];
@@ -60,7 +55,7 @@ async function painel() {
   </form>
   <div class="rolagem"><table><tr>${['Protocolo','Data','Solicitante','Setor','Serviço','Comunidade','Status','Responsável'].map(c => `<th>${c}</th>`).join('')}</tr>
   ${v.map(s => `<tr><td><button class="link" data-id="${s.id}">${s.protocolo}</button></td><td>${data(s.criado_em)}</td><td>${h(s.nome || 'Anônimo')}</td>
-    <td>${s.setor_id}</td><td>${h(nomeDe(servicos, s.servico_id))}</td><td>${h(s.comunidade)}</td><td>${s.status}</td><td>${h(nomeDe(equipe, s.responsavel_id))}</td></tr>`).join('') || '<tr><td colspan="8">Nenhuma solicitação encontrada.</td></tr>'}
+    <td>${h(s.setor_id)}</td><td>${h(nomeDe(servicos, s.servico_id))}</td><td>${h(s.comunidade)}</td><td>${h(s.status)}</td><td>${h(nomeDe(equipe, s.responsavel_id))}</td></tr>`).join('') || '<tr><td colspan="8">Nenhuma solicitação encontrada.</td></tr>'}
   </table></div>`;
   app.querySelectorAll('[data-aprovar]').forEach(b => b.onclick = async () => {
     const papel = document.getElementById('papel-' + b.dataset.aprovar).value;
@@ -86,7 +81,7 @@ async function detalhe(id) {
     'Aguardando informações':'#e05252','Concluída':'#0e9f6e','Indeferida':'#6b7280' }[s.status] || '#1b8fe0';
   app.innerHTML = `<button class="link" id="voltar">← Voltar à lista</button>
   <section class="detalhe-topo">
-    <div><small>Protocolo</small><h1>${s.protocolo}</h1>
+    <div><small>Protocolo</small><h1>${h(s.protocolo)}</h1>
     <p>${h(nomeDe(servicos, s.servico_id))}</p></div>
     <span class="pill-status" style="background:${corStatus}">${h(s.status)}</span>
   </section>

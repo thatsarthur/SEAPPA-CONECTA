@@ -395,7 +395,7 @@ function inicio() {
   $('#busca').onkeydown = e => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      $('#titulo-servicos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const t=$('#titulo-servicos'); if(t&&!t.hidden)t.scrollIntoView({behavior:'smooth',block:'start'});
     }
   };
   document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
@@ -441,7 +441,7 @@ function inicio() {
       termoBusca = e.results[0][0].transcript;
       $('#busca').value = termoBusca;
       atualizar();
-      $('#titulo-servicos').scrollIntoView({ behavior: 'smooth' });
+      const t=$('#titulo-servicos'); if(t&&!t.hidden)t.scrollIntoView({behavior:'smooth'});
     };
     rec.onend = () => btnVoz.classList.remove('gravando');
     rec.onerror = () => btnVoz.classList.remove('gravando');
@@ -632,7 +632,7 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
   const r=await fetch('https://sudzkruktmppsofefrlh.supabase.co/rest/v1/instagram_posts?select=*&order=publicado_em.desc&limit=3',
    {headers:{apikey:'sb_publishable_uZIpLolJEe22hmXqX33L5g_roE-nNDJ',
              Authorization:'Bearer sb_publishable_uZIpLolJEe22hmXqX33L5g_roE-nNDJ'}});
-  const posts=await r.json();
+  if(!r.ok)return; const posts=await r.json();
   if(!Array.isArray(posts)||!posts.length)return;
   const trilhos=document.querySelectorAll('.fileira-destaques .trilho');
   posts.forEach((p,n)=>{
