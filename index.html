@@ -249,7 +249,7 @@ function abrirServico(id) {
     <p>${descricaoServico(s)}</p>
     <ul class="modal-passos">
       <li>Preencha o formulário pelo celular ou computador.</li>
-      <li>Você recebe um <b>protocolo</b> e um <b>código privado</b> na hora.</li>
+      <li>Você recebe um <b>protocolo</b> na hora.</li>
       <li>Acompanhe o andamento em “Acompanhe sua solicitação”.</li>
     </ul>
     <a class="botao-grande" href="#/novo/${s.id}">Solicitar agora</a>`;
@@ -355,7 +355,7 @@ function inicio() {
     <div>
       <p><b>1. Escolha o serviço</b><br>Busque pelo nome ou toque numa área.</p>
       <p><b>2. Preencha o formulário</b><br>Pelo celular mesmo, em poucos minutos.</p>
-      <p><b>3. Guarde o protocolo</b><br>Você recebe número e código privado na hora.</p>
+      <p><b>3. Guarde o protocolo</b><br>Você recebe o número do protocolo na hora.</p>
       <p><b>4. Acompanhe</b><br>Consulte o andamento quando quiser, sem sair de casa.</p>
     </div>
   </section>`;
@@ -513,10 +513,9 @@ function formularioCAF() {
         '\nCiente dos documentos: sim' + '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não') + (anexos.length ? '\nAnexos: ' + anexos.join(' | ') : '')
     } }));
     app.innerHTML = `<section class="hero"><h1>Agendamento recebido</h1>
-      <p>Anote ou fotografe estes dados. O código não será mostrado novamente.
+      <p>Anote ou fotografe o número do protocolo.
       A equipe entrará em contato para confirmar o dia da visita.</p></section>
       <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p>
-      <p>Código privado de consulta</p><p class="codigo">${h(r.codigo)}</p>
       <p>Registrado em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
   });
 }
@@ -548,8 +547,8 @@ function formulario(id) {
     if (anexos.length) d.descricao += '\nAnexos: ' + anexos.join(' | ');
     d.descricao += '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não');
     const r = await q(db.rpc('registrar', { p: d }));
-    app.innerHTML = `<section class="hero"><h1>Solicitação recebida</h1><p>Anote ou fotografe estes dados. O código não será mostrado novamente.</p></section>
-      <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p><p>Código privado de consulta</p><p class="codigo">${h(r.codigo)}</p>
+    app.innerHTML = `<section class="hero"><h1>Solicitação recebida</h1><p>Anote ou fotografe o número do protocolo.</p></section>
+      <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p>
       <p>Registrada em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
   });
 }
