@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=67">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=68">
 </head>
 <body>
 <div class="barra-topo">
@@ -245,7 +245,7 @@ function abrirServico(id) {
   if (!s) return;
   const info = INFO_SETORES[s.setor_id] || { icone: '📌', nome: s.setor_id, cor: 'azul' };
   $('#modal-conteudo').innerHTML = `
-    <img class="modal-foto" src="${s.setor_id === 'animal' ? 'protecao-animal' : s.setor_id}.webp" alt="">
+    <img class="modal-foto" src="${s.setor_id === 'animal' ? 'protecao-animal' : s.setor_id}.webp" alt="Foto da área do serviço">
     <p class="modal-setor">${info.nome}</p>
     <h2 id="modal-titulo">${h(s.nome)}</h2>
     <p>${descricaoServico(s)}</p>
@@ -523,7 +523,7 @@ function formularioCAF() {
     ${campo('endereco','Endereço da propriedade','required maxlength="300"')}
     ${campo('numero','Número da casa','required maxlength="20" placeholder="Ex.: 123 ou s/n"')}
     ${campo('referencia','Ponto de referência','required maxlength="200"')}
-    ${campo('data_visita','Data da visita (segunda a sexta)','required type="date"')}
+    ${campo('data_visita','Data da visita (segunda a sexta)','required type="date" min="'+new Date().toISOString().slice(0,10)+'"')}
     <label>Período<select name="periodo"><option value="manhã">Manhã</option><option value="tarde">Tarde</option></select></label>
     <p class="nota">São no máximo <b>5 agendamentos por dia</b>, de segunda a sexta. Sábado e domingo não há visita.</p>
     <label class="linha"><input type="checkbox" name="goiana" required>Confirmo que moro em Goiana-PE</label>
@@ -573,7 +573,7 @@ function formulario(id) {
     <fieldset id="ident">${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
     ${(cad || id === 'castracao') ? campo('cpf','CPF','required inputmode="numeric"') : ''}
     ${campo('telefone','Telefone com DDD','required type="tel"')}${id === 'castracao' ? '' : campo('email','E-mail (opcional)','type="email"')}</fieldset>
-    ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date"') +
+    ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date" min="'+new Date().toISOString().slice(0,10)+'"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
     ${campo('comunidade', id === 'castracao' ? 'Endereço' : 'Comunidade ou localidade','required maxlength="120"')}
     ${id === 'castracao' ? '' : campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
@@ -696,7 +696,7 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
 <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
 
 <div class="flutuantes">
-  <button type="button" id="acessibilidade-btn" aria-label="Abrir acessibilidade em Libras" aria-label="Acessibilidade em Libras"><span aria-hidden="true">👐</span> Libras</button>
+  <button type="button" id="acessibilidade-btn" aria-label="Abrir acessibilidade em Libras"><span aria-hidden="true">👐</span> Libras</button>
   <a class="flut-central" href="https://wa.me/5581988940123?text=Ol%C3%A1!%20Vim%20pelo%20SEAPPA%20Conecta%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener" aria-label="Central de atendimento da SEAPPA">
     <small>CENTRAL</small><b>SEAPPA</b></a>
   <button type="button" id="voltar-topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>

@@ -1202,3 +1202,21 @@ label{font-weight:700}
 /* Foco visível pra quem usa teclado */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
   outline:3px solid #ffd21f;outline-offset:2px}
+
+/* Polimento e prevenção */
+*{box-sizing:border-box}
+img{max-width:100%}
+a,button{-webkit-tap-highlight-color:transparent}
+.categorias a,.atalhos a,.atalhos button,.card-acessado{min-height:52px}
+input,select,textarea{min-height:52px;border-radius:12px}
+form label{display:block;margin:.9rem 0 .35rem}
+form label.linha{display:flex;align-items:flex-start;gap:.6rem}
+form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
+.rodape a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  .flutuantes{right:.6rem;bottom:.6rem;gap:.45rem}
+  #aviso-cookies{left:.6rem;right:.6rem;bottom:.6rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
