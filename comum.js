@@ -1,7 +1,14 @@
 // Preencha com Project Settings > API (use somente a chave anon/publishable)
 const SUPABASE_URL = 'https://sudzkruktmppsofefrlh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uZIpLolJEe22hmXqX33L5g_roE-nNDJ';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const manterConectado = localStorage.getItem('seappa-manter-conectado') !== '0';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    storage: manterConectado ? localStorage : sessionStorage
+  }
+});
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -50,6 +57,7 @@ function telaLogin(depois, modo) {
   app.innerHTML = `<h1>${titulo}</h1><p class="nota">${sub}</p><form id="f">
     ${campo('cpf','CPF','required inputmode="numeric" autocomplete="username"')}
     ${campo('senha','Senha (mínimo 8 caracteres)','type="password" required minlength="8" autocomplete="current-password"')}
+    <label class="linha"><input type="checkbox" name="manter" id="manter" ${manterConectado ? 'checked' : ''}>Manter conectado neste aparelho</label>
     <label class="linha"><input type="checkbox" name="novo" id="novo">${servidor ? 'Solicitar cadastro de servidor' : 'Criar minha conta de cidadão'}</label>
     <fieldset id="cadastro" hidden>
       ${campo('nome','Nome completo','maxlength="120" autocomplete="name"')}
@@ -68,6 +76,8 @@ function telaLogin(depois, modo) {
       ? 'É cidadão? <a href="index.html#/entrar">Acesse a área do cidadão</a>.'
       : 'É servidor da SEAPPA? <a href="admin.html">Acesse a área do servidor</a>.'}</p>`;
   const novo = $('#novo'), cadastro = $('#cadastro'), btn = $('#btn');
+  const cpfSalvo = localStorage.getItem('seappa-cpf-salvo');
+  if (cpfSalvo) document.querySelector('[name="cpf"]').value = cpfSalvo;
   novo.onchange = () => {
     cadastro.hidden = !novo.checked;
     btn.textContent = novo.checked
@@ -77,6 +87,9 @@ function telaLogin(depois, modo) {
   };
   aoEnviar($('#f'), async d => {
     if (!cpfValido(d.cpf)) throw Error('CPF inválido.');
+    localStorage.setItem('seappa-manter-conectado', d.manter ? '1' : '0');
+    if (d.manter) localStorage.setItem('seappa-cpf-salvo', dig(d.cpf));
+    else localStorage.removeItem('seappa-cpf-salvo');
     const cred = { email: dig(d.cpf) + '@cpf.seappa.invalid', password: d.senha };
     if (!d.novo) {
       const { error } = await db.auth.signInWithPassword(cred);
