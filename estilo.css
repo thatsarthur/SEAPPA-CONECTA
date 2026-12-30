@@ -849,3 +849,13 @@ header nav{margin-left:0;align-items:center}
 .mapa-ponto{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #c9d8e6;flex:none}
 .mapa-fonte{color:#7a8a99;font-size:.85rem;margin-top:.8rem}
 @media(max-width:760px){#mapa{height:440px}.mapa-filtros{font-size:.82rem;padding:.7rem .8rem;max-width:62vw}}
+
+/* Pins do mapa e caixa de filtros alinhada */
+.mapa-pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
+  display:grid;place-items:center;border:2.5px solid #fff;
+  box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.mapa-pin span{transform:rotate(45deg);font-size:16px;line-height:1}
+.mapa-filtros{gap:0;padding:.6rem .9rem}
+.mapa-filtros label{padding:.42rem 0;align-items:center}
+.mapa-filtros input{width:16px;height:16px;flex:none;margin:0}
+.mapa-filtros .mapa-ponto{margin:0 .1rem}

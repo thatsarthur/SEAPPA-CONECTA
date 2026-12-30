@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=30">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=31">
 </head>
 <body>
 <div class="barra-topo">
@@ -42,6 +42,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
+ const icones={marisco:'🐚',sururu:'🦪',caranguejo:'🦀',aratu:'🦀',ostra:'🦪',
+  camarao:'🦐',guaiamum:'🦀',siri:'🦀',peixes:'🐟',madeira:'🪵',rocado:'🌱'};
  const cats=[
   ['marisco','Marisco - crôa','#c98aa6'],['sururu','Sururu - crôa','#9fd3a8'],
   ['caranguejo','Caranguejo-uçá - mangue','#f2d24b'],['aratu','Aratu - mangue','#e56aa0'],
@@ -66,8 +68,8 @@
    base.forEach((p,pi)=>{
      if((pi+ci)%3===0)return;
      const lat=p[0]+((ci%5)-2)*0.004, lng=p[1]+((ci%4)-1.5)*0.005;
-     L.circleMarker([lat,lng],{radius:6,color:'#fff',weight:1.5,
-       fillColor:c[2],fillOpacity:.95})
+     L.marker([lat,lng],{icon:L.divIcon({className:'',iconSize:[34,42],iconAnchor:[17,42],
+       html:`<div class="mapa-pin" style="background:${c[2]}"><span>${icones[c[0]]}</span></div>`})})
        .bindPopup('<b>'+c[1]+'</b><br>Resex Acaú-Goiana').addTo(grupos[c[0]]);
    });
  });
