@@ -59,7 +59,8 @@
  filtros.innerHTML='<button type="button" id="mapa-minimizar" aria-label="Minimizar filtros">−</button><label class="mapa-todos"><input type="checkbox" id="mapa-todos"> Todos</label>'+
   cats.map(c=>`<label><input type="checkbox" class="mapa-cat" value="${c[0]}">
    <span class="mapa-ponto" style="background:${c[2]}"></span>${c[1]}</label>`).join('');
- const mapa=L.map('mapa').setView([-7.565,-34.905],12);
+ const mapa=L.map('mapa',{zoomControl:false}).setView([-7.565,-34.905],12);
+ L.control.zoom({position:'bottomright'}).addTo(mapa);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   {attribution:'© OpenStreetMap'}).addTo(mapa);
  const grupos={};
