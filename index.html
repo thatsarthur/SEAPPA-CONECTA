@@ -573,7 +573,7 @@ function formulario(id) {
     ${campo('telefone','Telefone com DDD','required type="tel"')}${id === 'castracao' ? '' : campo('email','E-mail (opcional)','type="email"')}</fieldset>
     ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
-    ${campo('comunidade','Comunidade ou localidade','required maxlength="120"')}
+    ${campo('comunidade', id === 'castracao' ? 'Endereço' : 'Comunidade ou localidade','required maxlength="120"')}
     ${id === 'castracao' ? '' : campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
     ${id === 'castracao' ? '' : '<label>Conte o que está acontecendo<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
     ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
