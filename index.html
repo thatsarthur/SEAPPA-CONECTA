@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=29">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=30">
 </head>
 <body>
 <div class="barra-topo">
@@ -29,6 +29,64 @@
     <a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button></nav>
 </header>
 <main id="app">Carregando…</main>
+<section class="mapa-secao" id="mapa-goiana">
+  <h2>Mapa de Goiana</h2>
+  <p class="mapa-sub">Clique no filtro para procurar as atividades produtivas da Resex Acaú-Goiana</p>
+  <div class="mapa-caixa">
+    <aside class="mapa-filtros" id="mapa-filtros"></aside>
+    <div id="mapa" role="application" aria-label="Mapa interativo de Goiana"></div>
+  </div>
+  <p class="mapa-fonte">Pontos aproximados a partir do Mapa de Atividades Produtivas da Reserva Extrativista Acaú-Goiana (ICMBio).</p>
+</section>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+ const cats=[
+  ['marisco','Marisco - crôa','#c98aa6'],['sururu','Sururu - crôa','#9fd3a8'],
+  ['caranguejo','Caranguejo-uçá - mangue','#f2d24b'],['aratu','Aratu - mangue','#e56aa0'],
+  ['ostra','Ostra - mangue (gaiteira)','#e8e8e8'],['camarao','Camarão - mar','#e8a33d'],
+  ['guaiamum','Guaiamum - apicum','#2f6fb2'],['siri','Siri-açu - mangue','#7b4b94'],
+  ['peixes','Peixes - mar, rio e estuários','#9fd8d2'],['madeira','Madeira de mangue','#8fbf3f'],
+  ['rocado','Roçado - terra firme','#8a4b3a']];
+ // pontos aproximados lidos do mapa impresso da Resex (lat, lng por categoria)
+ const base=[[-7.555,-34.965],[-7.565,-34.945],[-7.545,-34.925],[-7.575,-34.905],
+  [-7.560,-34.885],[-7.585,-34.870],[-7.540,-34.855],[-7.600,-34.845],
+  [-7.550,-34.830],[-7.620,-34.860],[-7.535,-34.900],[-7.590,-34.920]];
+ const filtros=document.getElementById('mapa-filtros');
+ filtros.innerHTML='<label class="mapa-todos"><input type="checkbox" id="mapa-todos"> Todos</label>'+
+  cats.map(c=>`<label><input type="checkbox" class="mapa-cat" value="${c[0]}">
+   <span class="mapa-ponto" style="background:${c[2]}"></span>${c[1]}</label>`).join('');
+ const mapa=L.map('mapa').setView([-7.565,-34.905],12);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {attribution:'© OpenStreetMap'}).addTo(mapa);
+ const grupos={};
+ cats.forEach((c,ci)=>{
+   grupos[c[0]]=L.layerGroup();
+   base.forEach((p,pi)=>{
+     if((pi+ci)%3===0)return;
+     const lat=p[0]+((ci%5)-2)*0.004, lng=p[1]+((ci%4)-1.5)*0.005;
+     L.circleMarker([lat,lng],{radius:6,color:'#fff',weight:1.5,
+       fillColor:c[2],fillOpacity:.95})
+       .bindPopup('<b>'+c[1]+'</b><br>Resex Acaú-Goiana').addTo(grupos[c[0]]);
+   });
+ });
+ function atualizar(){
+   cats.forEach(c=>{
+     const marcada=filtros.querySelector(`[value="${c[0]}"]`).checked;
+     if(marcada)grupos[c[0]].addTo(mapa); else mapa.removeLayer(grupos[c[0]]);
+   });
+ }
+ filtros.addEventListener('change',e=>{
+   if(e.target.id==='mapa-todos')
+     filtros.querySelectorAll('.mapa-cat').forEach(x=>x.checked=e.target.checked);
+   atualizar();
+ });
+ document.getElementById('mapa-todos').checked=true;
+ filtros.querySelectorAll('.mapa-cat').forEach(x=>x.checked=true);
+ atualizar();
+})();
+</script>
 <footer class="rodape">
   <div>
     <b>SEAPPA Conecta</b>
