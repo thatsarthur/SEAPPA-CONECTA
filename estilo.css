@@ -1224,4 +1224,4 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
 #flut-toggle{width:34px;height:34px;border-radius:50%;border:2px solid #fff;
   background:#123a7d;color:#fff;font-size:1.2rem;font-weight:900;cursor:pointer;
   align-self:flex-end;box-shadow:0 6px 18px rgba(0,0,0,.3);line-height:1}
-.flutuantes.minimizado>*:not(#flut-toggle){display:none!important}
+.flutuantes.minimizado>*:not(#flut-toggle):not(#voltar-topo){display:none!important}
