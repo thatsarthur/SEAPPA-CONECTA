@@ -1238,3 +1238,15 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
 .mare-item{border-radius:14px;padding:1rem;display:grid;gap:.2rem;text-align:center}
 .mare-item.alta{background:#dbeafe}.mare-item.baixa{background:#fef3c7}
 .mare-item b{font-size:1.6rem}
+
+/* Botão minimizar: redondo de verdade + animação */
+#flut-toggle{width:44px!important;height:44px!important;min-width:44px;min-height:44px;
+  flex:0 0 44px!important;aspect-ratio:1/1;border-radius:50%!important;padding:0!important;
+  display:grid;place-items:center;font-size:1.5rem;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .25s}
+#flut-toggle:active{transform:scale(.88)}
+.flutuantes>*{transition:opacity .3s ease,transform .35s cubic-bezier(.34,1.4,.64,1)}
+.flutuantes.minimizado>*:not(#flut-toggle):not(#voltar-topo){
+  opacity:0;transform:translateX(24px) scale(.6);pointer-events:none;
+  position:absolute;visibility:hidden}
+.flutuantes.minimizado #flut-toggle{transform:rotate(180deg);background:#0369a1}
