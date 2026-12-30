@@ -1037,3 +1037,6 @@ main#app{padding-top:0!important;margin-top:0!important}
 .hero-portal{margin-top:0!important;
   background:url('hero-banner.webp') center 18%/cover no-repeat,
     linear-gradient(100deg,#38b6f6,#0b7fe0 55%,#0b4fd8)!important}
+
+/* Libras sem achatar */
+#acessibilidade-btn{flex:none!important;min-width:46px!important;aspect-ratio:1}
