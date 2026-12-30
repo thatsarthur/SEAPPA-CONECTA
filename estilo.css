@@ -1094,3 +1094,10 @@ main#app{padding-top:0!important;margin-top:0!important}
     background-repeat:no-repeat!important}
   .hero-texto{padding:2.4rem 1.4rem 16.5rem!important}
 }
+
+/* Hero mobile própria, modelo centralizada */
+@media(max-width:820px){
+  .hero-portal{background:url('hero-mobile.webp') center bottom/cover no-repeat,
+    linear-gradient(180deg,#38b6f6,#0b4fd8)!important}
+  .hero-texto{padding:2.6rem 1.4rem 19rem!important}
+}
