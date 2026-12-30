@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=68">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=69">
 </head>
 <body>
 <div class="barra-topo">
@@ -695,7 +695,8 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
 <div vw class="enabled" id="vlibras-box" hidden><div vw-access-button class="active"></div>
 <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
 
-<div class="flutuantes">
+<div class="flutuantes" id="flutuantes">
+  <button type="button" id="flut-toggle" aria-label="Esconder botões de ajuda" aria-expanded="true">–</button>
   <button type="button" id="acessibilidade-btn" aria-label="Abrir acessibilidade em Libras"><span aria-hidden="true">👐</span> Libras</button>
   <a class="flut-central" href="https://wa.me/5581988940123?text=Ol%C3%A1!%20Vim%20pelo%20SEAPPA%20Conecta%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener" aria-label="Central de atendimento da SEAPPA">
     <small>CENTRAL</small><b>SEAPPA</b></a>
@@ -816,6 +817,15 @@ document.getElementById('ouvir-pagina')?.addEventListener('click',function(){
  if(!localStorage.getItem('seappa-cookies')){a.hidden=false;a.style.display='flex';a.style.gap='1rem';a.style.alignItems='center';a.style.justifyContent='space-between';}
  document.getElementById('cookies-ok').onclick=()=>{
    localStorage.setItem('seappa-cookies','1');a.hidden=true;a.style.display='none';};})();
+</script><script>
+(function(){const f=document.getElementById('flutuantes'),t=document.getElementById('flut-toggle');
+ function aplicar(min){f.classList.toggle('minimizado',min);
+   t.textContent=min?'+':'–';
+   t.setAttribute('aria-expanded',String(!min));
+   t.setAttribute('aria-label',min?'Mostrar botões de ajuda':'Esconder botões de ajuda');
+   localStorage.setItem('seappa-flutuantes',min?'min':'aberto');}
+ aplicar(localStorage.getItem('seappa-flutuantes')==='min');
+ t.onclick=()=>aplicar(!f.classList.contains('minimizado'));})();
 </script></body>
 </html>
 
