@@ -1250,3 +1250,32 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
   opacity:0;transform:translateX(24px) scale(.6);pointer-events:none;
   position:absolute;visibility:hidden}
 .flutuantes.minimizado #flut-toggle{transform:rotate(180deg);background:#0369a1}
+
+.mare-controles{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end;margin:.6rem 0}
+.mare-controles button{background:#0369a1;color:#fff;border:0;border-radius:999px;
+  padding:.8rem 1.4rem;font-weight:900;cursor:pointer;min-height:52px}
+.mare-controles label{font-weight:800;display:grid;gap:.3rem}
+.mare-controles input{min-height:52px;border-radius:12px;border:2px solid #bae6fd;padding:.5rem .8rem}
+.mare-semana-nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.8rem 0}
+.mare-semana-nav button{background:#e0f2fe;color:#075985;border:0;border-radius:999px;
+  padding:.65rem 1rem;font-weight:900;cursor:pointer}
+.mare-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:.45rem}
+.mare-dia{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:.55rem .2rem;
+  display:grid;gap:.15rem;justify-items:center;cursor:pointer;color:#0f172a;
+  transition:transform .2s,border-color .2s,background .2s}
+.mare-dia small{text-transform:capitalize;font-weight:700;color:#64748b}
+.mare-dia b{font-size:1.25rem}
+.mare-dia span{font-size:.72rem;line-height:1.5;color:#334155}
+.mare-dia:hover{transform:translateY(-3px);border-color:#38bdf8}
+.mare-dia.ativo{background:#0369a1;border-color:#0369a1;color:#fff;transform:translateY(-3px);
+  box-shadow:0 10px 22px rgba(3,105,161,.35)}
+.mare-dia.ativo small,.mare-dia.ativo span{color:#e0f2fe}
+.mare-dia.hoje{border-color:#ffd21f;box-shadow:0 0 0 2px #ffd21f inset}
+.mare-dia-titulo{text-transform:capitalize;margin:1rem 0 .5rem}
+@keyframes mareEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mare-anim{animation:mareEntra .45s ease both}
+.mare-linha{stroke-dasharray:1600;stroke-dashoffset:1600;animation:mareDesenha 1.1s ease forwards}
+@keyframes mareDesenha{to{stroke-dashoffset:0}}
+.mare-area{animation:mareEntra .8s ease both}
+.mare-item{transition:transform .2s}.mare-item:hover{transform:translateY(-3px)}
+@media(max-width:560px){.mare-dia span{display:none}.mare-dia b{font-size:1.05rem}}
