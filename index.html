@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=66">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=67">
 </head>
 <body>
 <div class="barra-topo">
@@ -105,6 +105,8 @@
   </div>
   <div>
     <p><a href="#/">Serviços</a> · <a href="#/consulta">Veja como está seu pedido</a> · <a href="#/entrar">Área do cidadão</a> · <a href="admin.html">Área do servidor</a></p>
+    <p><a href="#/privacidade">Privacidade</a> · <a href="#/termos">Termos de uso</a> · <a href="#/cookies">Cookies</a></p>
+    <p class="nota">WhatsApp da SEAPPA: (81) 98894-0123 · Clínica Veterinária: Av. André Vidal de Negreiros, 50, Goiana-PE, 08h às 16h</p>
     <p class="nota">Em caso de emergência com animal ou risco à vida, procure imediatamente os canais oficiais de emergência.</p>
   </div>
 </footer>
@@ -529,7 +531,7 @@ function formularioCAF() {
     ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>`}
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
-    <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
+    <label class="linha"><input type="checkbox" required>Concordo com o uso dos meus dados para este agendamento. <a href="#/privacidade" target="_blank">Ler privacidade</a></label>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Agendar visita do CAF</button></form>`;
   emPassos($('#f'));
   aoEnviar($('#f'), async d => {
@@ -579,7 +581,7 @@ function formulario(id) {
     ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>`}
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
-    <p class="nota">Seus dados são usados somente para este atendimento (LGPD).</p>
+    <label class="linha"><input type="checkbox" required>Concordo com o uso dos meus dados para este atendimento. <a href="#/privacidade" target="_blank">Ler privacidade</a></label>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Enviar meu pedido</button></form>`;
   // Fieldset desativado não é validado nem enviado
   if (s.anonimo) $('#anon').onchange = e => { $('#ident').disabled = $('#ident').hidden = e.target.checked; };
@@ -630,6 +632,31 @@ async function conta() {
   $('#sair').onclick = async () => { await db.auth.signOut(); location.hash = '#/'; };
 }
 
+
+function paginaLegal(tipo) {
+  const textos = {
+    privacidade: ['Privacidade dos seus dados', `
+      <p>A SEAPPA usa os dados que você digita aqui <b>só para cuidar do seu pedido</b>: nome, CPF, telefone, endereço e o que você contar no formulário.</p>
+      <p>Não vendemos seus dados e não mostramos para outras pessoas. Só a equipe da Secretaria que cuida do seu pedido pode ver.</p>
+      <p>Se você marcar a caixinha do WhatsApp, mandamos avisos do seu pedido para o seu número. Você pode pedir para parar a qualquer hora.</p>
+      <p>Você pode pedir para ver, corrigir ou apagar seus dados. Fale com a SEAPPA pelo WhatsApp (81) 98894-0123.</p>
+      <p>Guardamos os dados pelo tempo que a lei manda para documentos da Prefeitura.</p>`],
+    termos: ['Termos de uso', `
+      <p>Este site é da Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana-PE, para você pedir serviços pelo celular.</p>
+      <p>Use dados verdadeiros. Pedido com dado falso pode ser cancelado.</p>
+      <p>O número do seu pedido é a sua prova. Guarde esse número.</p>
+      <p>Em emergência com risco à vida, ligue para os canais oficiais de emergência. Este site não é canal de emergência.</p>
+      <p>Os prazos de cada serviço dependem da equipe e da fila. O site mostra como está seu pedido, mas não promete data certa quando ela não foi combinada.</p>`],
+    cookies: ['Cookies', `
+      <p>Este site guarda no seu aparelho só o que precisa para funcionar: se você entrou na sua conta, o tema claro ou escuro e o aviso de cookies.</p>
+      <p>Não usamos cookies de propaganda nem de rastreamento.</p>
+      <p>Algumas partes vêm de outros serviços: o mapa (OpenStreetMap), a Libras (VLibras, do Governo Federal) e os posts do Instagram. Esses serviços podem guardar cookies próprios deles.</p>
+      <p>Você pode apagar os cookies nas configurações do seu navegador. O site continua funcionando, mas você vai precisar entrar de novo.</p>`]
+  };
+  const [titulo, corpo] = textos[tipo] || textos.privacidade;
+  app.innerHTML = `<h1>${titulo}</h1><section class="legal">${corpo}</section>`;
+}
+
 async function rota() {
   const [, pagina, id] = location.hash.split('/');
   try {
@@ -638,6 +665,7 @@ async function rota() {
     else if (pagina === 'novo') formulario(id);
     else if (pagina === 'consulta') consulta();
     else if (pagina === 'entrar') await conta();
+    else if (['privacidade','termos','cookies'].includes(pagina)) paginaLegal(pagina);
     else inicio();
   } catch { app.innerHTML = '<p class="erro">Não foi possível carregar. Verifique a conexão e a configuração do Supabase.</p>'; }
 }
@@ -779,6 +807,15 @@ document.getElementById('ouvir-pagina')?.addEventListener('click',function(){
   this.textContent='⏹ Parar';
   speechSynthesis.speak(fala);
 });
+</script><div id="aviso-cookies" hidden role="dialog" aria-label="Aviso de cookies">
+  <p>Usamos só os cookies que o site precisa para funcionar. <a href="#/cookies">Entender</a></p>
+  <button type="button" id="cookies-ok">Entendi</button>
+</div>
+<script>
+(function(){const a=document.getElementById('aviso-cookies');
+ if(!localStorage.getItem('seappa-cookies'))a.hidden=false;
+ document.getElementById('cookies-ok').onclick=()=>{
+   localStorage.setItem('seappa-cookies','1');a.hidden=true;};})();
 </script></body>
 </html>
 

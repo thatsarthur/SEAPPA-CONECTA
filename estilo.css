@@ -1189,3 +1189,16 @@ label{font-weight:700}
 .passos-nav{display:flex;gap:.7rem;margin-top:1rem}
 .passos-nav button{flex:1}
 .passo-indicador{font-weight:800;color:#0b4fd8;margin:.4rem 0}
+
+.legal{max-width:720px;line-height:1.7}
+#aviso-cookies{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:90;background:#123a7d;
+  color:#fff;border-radius:14px;padding:1rem 1.2rem;display:flex;gap:1rem;align-items:center;
+  justify-content:space-between;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+#aviso-cookies[hidden]{display:none}
+#aviso-cookies p{margin:0}
+#aviso-cookies a{color:#ffd21f;font-weight:800}
+#cookies-ok{background:#ffd21f;color:#123a7d;border:0;border-radius:999px;
+  padding:.7rem 1.4rem;font-weight:900;cursor:pointer;flex:none}
+/* Foco visível pra quem usa teclado */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid #ffd21f;outline-offset:2px}
