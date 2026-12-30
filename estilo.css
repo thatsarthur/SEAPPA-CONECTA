@@ -859,3 +859,10 @@ header nav{margin-left:0;align-items:center}
 .mapa-filtros label{padding:.42rem 0;align-items:center}
 .mapa-filtros input{width:16px;height:16px;flex:none;margin:0}
 .mapa-filtros .mapa-ponto{margin:0 .1rem}
+
+/* Cartão do ponto no mapa */
+.mapa-popup h3{font-size:1.15rem;margin:0 0 .6rem;color:#123a7d}
+.mapa-popup p{margin:0 0 .9rem;color:#44586b;line-height:1.5;text-transform:uppercase;font-size:.85rem}
+.mapa-popup a{font-weight:800;color:#0b5fa5;text-decoration:none}
+.mapa-popup a:hover{text-decoration:underline}
+.leaflet-popup-content{margin:1.1rem 1.3rem;min-width:230px}

@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=31">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=32">
 </head>
 <body>
 <div class="barra-topo">
@@ -70,7 +70,10 @@
      const lat=p[0]+((ci%5)-2)*0.004, lng=p[1]+((ci%4)-1.5)*0.005;
      L.marker([lat,lng],{icon:L.divIcon({className:'',iconSize:[34,42],iconAnchor:[17,42],
        html:`<div class="mapa-pin" style="background:${c[2]}"><span>${icones[c[0]]}</span></div>`})})
-       .bindPopup('<b>'+c[1]+'</b><br>Resex Acaú-Goiana').addTo(grupos[c[0]]);
+       .bindPopup(`<div class="mapa-popup"><h3>${c[1]}</h3>
+       <p>Área de atividade produtiva<br>Reserva Extrativista Acaú-Goiana<br>Goiana - PE</p>
+       <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}"
+          target="_blank" rel="noopener">Como Chegar →</a></div>`).addTo(grupos[c[0]]);
    });
  });
  function atualizar(){
