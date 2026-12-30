@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=47">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=48">
 </head>
 <body>
 <div class="barra-topo">
@@ -24,6 +24,7 @@
   </span>
 </div>
 <header>
+  <button type="button" id="menu-mobile" aria-label="Abrir menu" aria-expanded="false">☰ <span>Menu</span></button>
   <a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a>
   <nav><a href="#/">Serviços</a><a href="#/caf">Cadastro do CAF</a>
     <a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button></nav>
@@ -691,5 +692,11 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
    b.textContent='✕';return;}
   const abrir=box.hidden;box.hidden=!abrir;
   b.textContent=abrir?'✕':'🤟';};})();
+</script><script>
+(function(){const b=document.getElementById('menu-mobile');if(!b)return;
+ b.onclick=()=>{const aberto=document.body.classList.toggle('menu-aberto');
+  b.setAttribute('aria-expanded',aberto);};
+ document.querySelectorAll('header nav a').forEach(a=>a.onclick=()=>{
+  document.body.classList.remove('menu-aberto');});})();
 </script></body>
 </html>
