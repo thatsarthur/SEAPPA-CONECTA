@@ -1143,3 +1143,6 @@ main#app{padding-top:0!important;margin-top:0!important}
 /* Banner CAF mais baixo, como a referência */
 .destaque-grande img{aspect-ratio:4/1!important;object-fit:cover;object-position:center 42%}
 @media(max-width:760px){.destaque-grande img{aspect-ratio:2.9/1!important}}
+
+.destaque-grande img{aspect-ratio:4.6/1!important;object-position:center}
+@media(max-width:760px){.destaque-grande img{aspect-ratio:3.2/1!important}}
