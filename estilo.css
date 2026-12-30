@@ -1162,3 +1162,7 @@ main#app{padding-top:0!important;margin-top:0!important}
 .destaque-grande{border-radius:0;margin:0}
 .destaque-grande img{border-radius:0}
 .fileira-destaques a,.fileira-destaques img,.fileira-destaques .arte-texto{border-radius:0!important}
+
+
+html,body{overflow-x:hidden}
+@media(min-width:821px){.atalhos{grid-template-columns:repeat(3,1fr)!important}}
