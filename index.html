@@ -370,6 +370,9 @@ function inicio() {
   const bv = $('#busca-voz');
   if (bv) bv.innerHTML = icone('mic');
   const atualizar = () => {
+    const mostrar = !!(filtroSetor || termoBusca.trim());
+    $('#lista-servicos').hidden = !mostrar;
+    $('#titulo-servicos').hidden = !mostrar;
     $('#lista-servicos').innerHTML = listaServicos();
     ligarCartoes();
     document.querySelectorAll('.chip').forEach(c =>
