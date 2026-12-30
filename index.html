@@ -11,16 +11,16 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=37">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=38">
 </head>
 <body>
 <div class="barra-topo">
-  <span>Prefeitura de Goiana · SEAPPA · <a href="#app">Ir para os serviços</a></span>
+  <span class="atalhos-acessibilidade"><a href="#app">Ir para Menu <b>1</b></a><a href="#busca">Ir para Buscador <b>2</b></a><a href="#mapa-goiana">Ir para o Mapa <b>3</b></a></span>
   <span class="acessibilidade">
     <button type="button" id="fonte-menor" aria-label="Diminuir fonte">A−</button>
     <button type="button" id="fonte-normal" aria-label="Fonte normal">A</button>
     <button type="button" id="fonte-maior" aria-label="Aumentar fonte">A+</button>
-    <button type="button" id="contraste" aria-label="Alternar alto contraste">◐ Contraste</button>
+    <button type="button" id="contraste" aria-label="Alternar alto contraste">◐ ALTO CONTRASTE</button>
   </span>
 </div>
 <header>
@@ -266,17 +266,19 @@ function inicio() {
   filtroSetor = ''; termoBusca = '';
   app.innerHTML = `
   <section class="hero hero-portal">
-    <h1>SEAPPA CONECTA — A Secretaria mais perto de você.</h1>
-    <p>Um canal direto entre a Secretaria e a população. Solicite serviços, registre demandas e acompanhe seus atendimentos.</p>
+    <div class="hero-texto">
+      <h1>A Secretaria de Agricultura, Pesca e Proteção Animal está mais conectada com você</h1>
+      <p>Solicite serviços, registre demandas e acompanhe seus atendimentos sem sair de casa.</p>
+    </div>
+    <img class="hero-pessoa" src="hero-pessoa.webp" alt="Produtor rural sorrindo com o celular na mão">
     <label class="busca-grande">
-      <span class="busca-icone" aria-hidden="true"></span>
       <input id="busca" type="search" autocomplete="off"
-        placeholder="O que você procura? Ex.: castração, sementes, pescador, trator…"
+        placeholder="O que você procura?"
         aria-label="Buscar serviço">
-      <button type="button" id="busca-voz" aria-label="Buscar falando" title="Buscar falando" aria-label="Buscar falando"></button>
+      <button type="button" id="busca-voz" aria-label="Buscar falando" title="Buscar falando"></button>
+      <span class="busca-enviar" aria-hidden="true">➤</span>
     </label>
     <p id="busca-retorno" class="busca-retorno" role="status" aria-live="polite"></p>
-    </div>
   </section>
 
   <section class="atalhos" aria-label="Atalhos rápidos">
