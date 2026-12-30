@@ -1000,3 +1000,10 @@ header nav{margin:0!important;justify-content:center}
   .hero-pessoa{-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%);
     mask-image:linear-gradient(180deg,transparent,#000 22%)}
 }
+
+/* Botão Libras minimalista */
+#acessibilidade-btn{width:44px!important;height:44px!important;border-radius:50%!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  background:#fff!important;color:#0b5fa5!important;font-size:1.15rem!important;
+  border:1.5px solid #d7e6f5!important;box-shadow:0 8px 22px rgba(0,50,110,.18)!important}
+#acessibilidade-btn:hover{transform:scale(1.06)}
