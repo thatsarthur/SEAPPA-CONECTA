@@ -1151,3 +1151,7 @@ main#app{padding-top:0!important;margin-top:0!important}
   padding:1rem 1.2rem;margin:1rem 0}
 .clinica-info h2{margin:.1rem 0 .5rem;font-size:1.15rem}
 .clinica-info p{margin:0;line-height:1.7}
+
+/* Banner CAF na altura de uma fileira do carrossel */
+.destaque-grande img{aspect-ratio:6.7/1!important;object-fit:cover;object-position:center 38%}
+@media(max-width:760px){.destaque-grande img{aspect-ratio:2.6/1!important}}
