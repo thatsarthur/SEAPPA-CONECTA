@@ -464,6 +464,43 @@ async function enviarAnexos() {
   return caminhos;
 }
 
+
+function emPassos(form) {
+  if (!form || form.dataset.passos) return;
+  const itens = [...form.children].filter(el =>
+    !['aviso'].includes(el.id) && el.tagName !== 'BUTTON' &&
+    !el.classList.contains('g-recaptcha'));
+  if (itens.length < 5) return;
+  form.dataset.passos = '1';
+  const porPasso = Math.ceil(itens.length / 3);
+  const grupos = [itens.slice(0, porPasso), itens.slice(porPasso, porPasso * 2), itens.slice(porPasso * 2)];
+  const indicador = document.createElement('p');
+  indicador.className = 'passo-indicador';
+  form.prepend(indicador);
+  const nav = document.createElement('div');
+  nav.className = 'passos-nav';
+  nav.innerHTML = '<button type="button" id="passo-voltar">← Voltar</button>' +
+    '<button type="button" id="passo-continuar">Continuar →</button>';
+  const enviar = form.querySelector('button:not([type="button"])');
+  form.insertBefore(nav, enviar);
+  let passo = 0;
+  const mostrar = () => {
+    grupos.forEach((g, n) => g.forEach(el => el.hidden = n !== passo));
+    indicador.textContent = 'Passo ' + (passo + 1) + ' de 3';
+    nav.querySelector('#passo-voltar').hidden = passo === 0;
+    nav.querySelector('#passo-continuar').hidden = passo === 2;
+    if (enviar) enviar.hidden = passo !== 2;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  nav.querySelector('#passo-continuar').onclick = () => {
+    const campos = grupos[passo].flatMap(el => [...el.querySelectorAll('input,select,textarea')]);
+    for (const c of campos) if (!c.checkValidity()) { c.reportValidity(); return; }
+    passo++; mostrar();
+  };
+  nav.querySelector('#passo-voltar').onclick = () => { passo--; mostrar(); };
+  mostrar();
+}
+
 function formularioCAF() {
   app.innerHTML = `<h1>Agendamento do CAF</h1>
   <p class="nota">O cadastro do CAF é feito <b>presencialmente, na sua localidade</b>, pelo engenheiro agrônomo da SEAPPA.
@@ -494,6 +531,7 @@ function formularioCAF() {
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Agendar visita do CAF</button></form>`;
+  emPassos($('#f'));
   aoEnviar($('#f'), async d => {
     if (!cpfValido(dig(d.cpf))) throw Error('CPF inválido.');
     if (!/^\d{10,11}$/.test(dig(d.telefone))) throw Error('Informe o telefone com DDD.');
@@ -545,6 +583,7 @@ function formulario(id) {
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Enviar meu pedido</button></form>`;
   // Fieldset desativado não é validado nem enviado
   if (s.anonimo) $('#anon').onchange = e => { $('#ident').disabled = $('#ident').hidden = e.target.checked; };
+  emPassos($('#f'));
   aoEnviar($('#f'), async d => {
     d.servico = id; d.anonimo = !!d.anonimo; d.telefone = dig(d.telefone); d.cpf = dig(d.cpf);
     if ((cad || id === 'castracao') && !cpfValido(d.cpf)) throw Error('CPF inválido.');
