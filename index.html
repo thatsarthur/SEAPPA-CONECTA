@@ -807,15 +807,15 @@ document.getElementById('ouvir-pagina')?.addEventListener('click',function(){
   this.textContent='⏹ Parar';
   speechSynthesis.speak(fala);
 });
-</script><div id="aviso-cookies" hidden role="dialog" aria-label="Aviso de cookies">
+</script><div id="aviso-cookies" hidden role="dialog" aria-label="Aviso de cookies" style="position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:200;background:#123a7d;color:#fff;border-radius:14px;padding:1rem 1.2rem;box-shadow:0 14px 36px rgba(0,0,0,.35)">
   <p>Usamos só os cookies que o site precisa para funcionar. <a href="#/cookies">Entender</a></p>
-  <button type="button" id="cookies-ok">Entendi</button>
+  <button type="button" id="cookies-ok" style="background:#ffd21f;color:#123a7d;border:0;border-radius:999px;padding:.8rem 1.6rem;font-weight:900;cursor:pointer">Entendi</button>
 </div>
 <script>
 (function(){const a=document.getElementById('aviso-cookies');
- if(!localStorage.getItem('seappa-cookies'))a.hidden=false;
+ if(!localStorage.getItem('seappa-cookies')){a.hidden=false;a.style.display='flex';a.style.gap='1rem';a.style.alignItems='center';a.style.justifyContent='space-between';}
  document.getElementById('cookies-ok').onclick=()=>{
-   localStorage.setItem('seappa-cookies','1');a.hidden=true;};})();
+   localStorage.setItem('seappa-cookies','1');a.hidden=true;a.style.display='none';};})();
 </script></body>
 </html>
 
