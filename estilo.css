@@ -868,3 +868,12 @@ header nav{margin-left:0;align-items:center}
 .leaflet-popup-content{margin:1.1rem 1.3rem;min-width:230px}
 #voltar-topo{display:grid;place-items:center;padding:0;line-height:0}
 #voltar-topo svg{display:block}
+
+/* Minimizar caixa de filtros do mapa */
+#mapa-minimizar{position:absolute;top:.45rem;right:.55rem;width:26px;height:26px;
+  border-radius:8px;border:0;background:#e8f2fb;color:#0b5fa5;font-weight:900;
+  font-size:1rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+#mapa-minimizar:hover{background:#0b5fa5;color:#fff}
+.mapa-filtros.minimizada label{display:none}
+.mapa-filtros.minimizada{padding:.45rem 2.4rem .45rem .8rem}
+.mapa-filtros.minimizada::before{content:"Filtros";font-weight:800;color:#123a7d}

@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=33">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=34">
 </head>
 <body>
 <div class="barra-topo">
@@ -56,7 +56,7 @@
   [-7.560,-34.885],[-7.585,-34.870],[-7.540,-34.855],[-7.600,-34.845],
   [-7.550,-34.830],[-7.620,-34.860],[-7.535,-34.900],[-7.590,-34.920]];
  const filtros=document.getElementById('mapa-filtros');
- filtros.innerHTML='<label class="mapa-todos"><input type="checkbox" id="mapa-todos"> Todos</label>'+
+ filtros.innerHTML='<button type="button" id="mapa-minimizar" aria-label="Minimizar filtros">−</button><label class="mapa-todos"><input type="checkbox" id="mapa-todos"> Todos</label>'+
   cats.map(c=>`<label><input type="checkbox" class="mapa-cat" value="${c[0]}">
    <span class="mapa-ponto" style="background:${c[2]}"></span>${c[1]}</label>`).join('');
  const mapa=L.map('mapa').setView([-7.565,-34.905],12);
@@ -82,6 +82,10 @@
      if(marcada)grupos[c[0]].addTo(mapa); else mapa.removeLayer(grupos[c[0]]);
    });
  }
+ document.getElementById('mapa-minimizar').onclick=e=>{
+   const min=filtros.classList.toggle('minimizada');
+   e.target.textContent=min?'+':'−';
+   e.target.setAttribute('aria-label',min?'Expandir filtros':'Minimizar filtros');};
  filtros.addEventListener('change',e=>{
    if(e.target.id==='mapa-todos')
      filtros.querySelectorAll('.mapa-cat').forEach(x=>x.checked=e.target.checked);
