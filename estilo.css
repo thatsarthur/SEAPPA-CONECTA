@@ -1025,3 +1025,9 @@ header nav{margin:0!important;justify-content:center}
   .hero-texto{max-width:88%;padding:3rem 1.4rem 5.4rem!important;text-align:left!important;align-items:flex-start}
   .hero-texto h1{font-size:1.85rem!important}
 }
+
+/* Libras quadrado azul arredondado */
+#acessibilidade-btn{width:46px!important;height:46px!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#1e9bf0,#0b63d8)!important;color:#fff!important;
+  border:0!important;font-size:1.35rem!important;
+  box-shadow:0 8px 22px rgba(11,99,216,.35)!important}
