@@ -56,7 +56,7 @@
   [-7.560,-34.885],[-7.585,-34.870],[-7.540,-34.855],[-7.600,-34.845],
   [-7.550,-34.830],[-7.620,-34.860],[-7.535,-34.900],[-7.590,-34.920]];
  const filtros=document.getElementById('mapa-filtros');
- filtros.innerHTML='<button type="button" id="mapa-minimizar" aria-label="Minimizar filtros">−</button><label class="mapa-todos"><input type="checkbox" id="mapa-todos"> Todos</label>'+
+ filtros.innerHTML='<button type="button" id="mapa-minimizar" aria-label="Minimizar filtros" style="position:absolute;top:.45rem;right:.55rem;width:26px;height:26px;border-radius:8px;border:0;background:#e8f2fb;color:#0b5fa5;font-weight:900;cursor:pointer;z-index:2">−</button><label class="mapa-todos"><input type="checkbox" id="mapa-todos"> Todos</label>'+
   cats.map(c=>`<label><input type="checkbox" class="mapa-cat" value="${c[0]}">
    <span class="mapa-ponto" style="background:${c[2]}"></span>${c[1]}</label>`).join('');
  const mapa=L.map('mapa',{zoomControl:false}).setView([-7.565,-34.905],12);
