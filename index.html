@@ -312,10 +312,9 @@ function inicio() {
 
   <section class="acompanhe-processo">
     <h2>Acompanhe um Processo</h2>
-    <p>Informe o número do protocolo e o código privado que você recebeu ao enviar a solicitação.</p>
+    <p>Informe o número do protocolo que você recebeu ao enviar a solicitação.</p>
     <form id="form-processo">
       <input name="p" required placeholder="Número do protocolo (SEP-2026-00001)" aria-label="Número do protocolo">
-      <input name="c" required placeholder="Código privado" aria-label="Código privado" autocomplete="off">
       <button aria-label="Consultar processo">⌕</button>
     </form>
     <p id="aviso" role="alert"></p>
@@ -424,11 +423,11 @@ function inicio() {
   document.querySelectorAll('[data-perfil]').forEach(b => b.onclick = () => irParaArea(b.dataset.perfil));
 
   aoEnviar($('#form-processo'), async d => {
-    const r = await q(db.rpc('consultar', { p_protocolo: d.p, p_codigo: d.c }));
-    if (!r) throw Error('Protocolo ou código não conferem.');
+    const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase() }));
+    if (!r) throw Error('Protocolo não encontrado. Confira o número e tente de novo.');
     $('#resultado-processo').innerHTML =
-      `<p><b>${h(r.servico || 'Solicitação')}</b> — status: <b>${h(r.status)}</b></p>` +
-      (r.criado_em ? `<p class="nota">Registrada em ${data(r.criado_em)}</p>` : '');
+      `<p><b>${h(r.tipo || r.servico || 'Solicitação')}</b> — status: <b>${h(r.status)}</b></p>` +
+      ((r.aberta||r.criado_em) ? `<p class="nota">Registrada em ${data(r.aberta||r.criado_em)}</p>` : '');
   });
 
   const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -557,11 +556,11 @@ function formulario(id) {
 
 function consulta() {
   app.innerHTML = `<h1>Acompanhe sua solicitação</h1><form id="f">${campo('p','Número do protocolo','required placeholder="SEP-2026-00001"')}
-    ${campo('c','Código privado','required autocomplete="off"')}<p id="aviso" role="alert"></p><button>Consultar</button></form><div id="r"></div>`;
+    <p id="aviso" role="alert"></p><button>Consultar</button></form><div id="r"></div>`;
   aoEnviar($('#f'), async d => {
     $('#r').innerHTML = '';
-    const r = await q(db.rpc('consultar', { p_protocolo: d.p, p_codigo: d.c }));
-    if (!r) throw Error('Protocolo ou código não conferem.');
+    const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase() }));
+    if (!r) throw Error('Protocolo não encontrado. Confira o número e tente de novo.');
     aviso('', false);
     $('#r').innerHTML = `<h2>${h(r.status)}</h2><p><b>${h(r.protocolo)}</b>: ${h(r.tipo)}<br>Setor: ${h(r.setor)}<br>
       Aberta em ${data(r.aberta)}<br>Última atualização em ${data(r.atualizada)}</p>
