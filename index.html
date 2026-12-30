@@ -531,13 +531,13 @@ function formulario(id) {
       <a href="https://www.google.com/maps/search/?api=1&query=Av.+Andr%C3%A9+Vidal+de+Negreiros%2C+50%2C+Goiana-PE" target="_blank" rel="noopener">Como chegar</a></p></section>` : ''}<form id="f">
     ${s.anonimo ? '<label class="linha"><input type="checkbox" name="anonimo" id="anon">Fazer denúncia anônima</label>' : ''}
     <fieldset id="ident">${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
-    ${cad ? campo('cpf','CPF','required inputmode="numeric"') : ''}
-    ${campo('telefone','Telefone com DDD','required type="tel"')}${campo('email','E-mail (opcional)','type="email"')}</fieldset>
+    ${(cad || id === 'castracao') ? campo('cpf','CPF','required inputmode="numeric"') : ''}
+    ${campo('telefone','Telefone com DDD','required type="tel"')}${id === 'castracao' ? '' : campo('email','E-mail (opcional)','type="email"')}</fieldset>
     ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
     ${campo('comunidade','Comunidade ou localidade','required maxlength="120"')}
     ${campo('endereco', s.setor_id === 'animal' ? 'Local da ocorrência e ponto de referência' : 'Endereço ou localização','required maxlength="300"')}
-    <label>Descrição detalhada<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>
+    ${id === 'castracao' ? '' : '<label>Descrição detalhada<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
     <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber novidades da minha solicitação no WhatsApp</label>
@@ -547,7 +547,7 @@ function formulario(id) {
   if (s.anonimo) $('#anon').onchange = e => { $('#ident').disabled = $('#ident').hidden = e.target.checked; };
   aoEnviar($('#f'), async d => {
     d.servico = id; d.anonimo = !!d.anonimo; d.telefone = dig(d.telefone); d.cpf = dig(d.cpf);
-    if (cad && !cpfValido(d.cpf)) throw Error('CPF inválido.');
+    if ((cad || id === 'castracao') && !cpfValido(d.cpf)) throw Error('CPF inválido.');
     if (!d.anonimo && !/^\d{10,11}$/.test(d.telefone)) throw Error('Informe o telefone com DDD.');
     if (id === 'castracao') {
       const dia = new Date(d.data_castracao + 'T12:00:00');
@@ -555,7 +555,7 @@ function formulario(id) {
       if (dia < new Date(new Date().toDateString())) throw Error('Escolha uma data a partir de hoje.');
       const vagas = await q(db.rpc('contar_castracoes', { p_data: d.data_castracao }));
       if (vagas >= 10) throw Error('Esse dia já fechou as 10 castrações. Escolha outra quarta ou quinta.');
-      d.descricao = 'Data da castração: ' + d.data_castracao + '\n' + d.descricao;
+      d.descricao = 'Data da castração: ' + d.data_castracao + '\nCadastro de castração.';
       delete d.data_castracao;
     }
     const anexos = await enviarAnexos();
