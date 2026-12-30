@@ -526,8 +526,8 @@ function formularioCAF() {
     <p class="nota">São no máximo <b>5 agendamentos por dia</b>, de segunda a sexta. Sábado e domingo não há visita.</p>
     <label class="linha"><input type="checkbox" name="goiana" required>Confirmo que moro em Goiana-PE</label>
     <label class="linha"><input type="checkbox" name="documentos" required>Estou ciente dos documentos que preciso apresentar na visita</label>
-    <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
-      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
+    ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
+      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>`}
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Agendar visita do CAF</button></form>`;
@@ -574,10 +574,10 @@ function formulario(id) {
     ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
     ${campo('comunidade','Comunidade ou localidade','required maxlength="120"')}
-    ${campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
+    ${id === 'castracao' ? '' : campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
     ${id === 'castracao' ? '' : '<label>Conte o que está acontecendo<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
-    <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
-      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
+    ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
+      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>`}
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este atendimento (LGPD).</p>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Enviar meu pedido</button></form>`;
@@ -597,6 +597,7 @@ function formulario(id) {
       d.descricao = 'Data da castração: ' + d.data_castracao + '\nCadastro de castração.';
       delete d.data_castracao;
     }
+    if (id === 'castracao') d.endereco = d.comunidade;
     const anexos = await enviarAnexos();
     if (anexos.length) d.descricao += '\nAnexos: ' + anexos.join(' | ');
     d.descricao += '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não');
