@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=36">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=37">
 </head>
 <body>
 <div class="barra-topo">
@@ -403,8 +403,21 @@ function inicio() {
     filtroSetor = c.dataset.setor; atualizar();
   });
   const irParaArea = id => {
-    filtroSetor = id; atualizar();
-    $('#titulo-servicos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const info = INFO_SETORES[id] || { nome: id };
+    const daArea = servicos.filter(s => s.setor_id === id);
+    $('#modal-conteudo').innerHTML = `
+      <p class="modal-setor">Categorias de Serviços</p>
+      <h2 id="modal-titulo">${info.nome}</h2>
+      <p>Escolha o serviço que você procura:</p>
+      <div class="modal-lista-servicos">
+        ${daArea.map(s => `<button type="button" data-escolher="${s.id}">
+          <b>${h(s.nome)}</b><span>›</span></button>`).join('')}
+      </div>`;
+    $('#modal').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#modal-fechar').focus();
+    document.querySelectorAll('[data-escolher]').forEach(b =>
+      b.onclick = () => { fecharModal(); location.hash = '#/novo/' + b.dataset.escolher; });
   };
   document.querySelectorAll('[data-area]').forEach(b => b.onclick = () => irParaArea(b.dataset.area));
   document.querySelectorAll('[data-atalho]').forEach(b => b.onclick = () => irParaArea(b.dataset.atalho));
