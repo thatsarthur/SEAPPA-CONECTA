@@ -1082,3 +1082,15 @@ main#app{padding-top:0!important;margin-top:0!important}
   .hero-texto h1{font-size:1.7rem!important}
   .hero-texto p{display:none!important}
 }
+
+/* Mobile: logo esquerda, menu direita, hero proporcional */
+@media(max-width:820px){
+  header{flex-wrap:nowrap!important}
+  header .logo{order:1;margin:0!important}
+  #menu-mobile{order:2;margin-left:auto!important;width:auto!important;flex:none!important;
+    background:none!important;box-shadow:none!important;border-radius:0!important}
+  header nav{order:3}
+  .hero-portal{background-size:230% auto!important;background-position:84% bottom!important;
+    background-repeat:no-repeat!important}
+  .hero-texto{padding:2.4rem 1.4rem 16.5rem!important}
+}
