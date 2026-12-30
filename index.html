@@ -591,7 +591,7 @@ async function rota() {
 $('#modal-fechar').onclick = fecharModal;
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
-onhashchange = () => { fecharModal(); rota(); }; rota();
+onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>window.scrollTo(0,0)); }; rota();
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
