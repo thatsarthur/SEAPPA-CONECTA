@@ -1109,3 +1109,10 @@ main#app{padding-top:0!important;margin-top:0!important}
   .hero-portal{background:url('hero-mobile.webp') center bottom/cover no-repeat,
     linear-gradient(180deg,#0b6fd8,#0b4fd8)!important}
 }
+
+/* Modelo mobile mais pra baixo */
+@media(max-width:820px){
+  .hero-portal{background:url('hero-mobile.webp') center bottom/auto 82% no-repeat,
+    linear-gradient(180deg,#0b6fd8,#0b4fd8)!important}
+  .hero-texto{padding:2.6rem 1.4rem 20rem!important}
+}
