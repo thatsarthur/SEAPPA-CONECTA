@@ -2,12 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Serviços da Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana-PE: solicite pelo celular e acompanhe com protocolo.">
+<meta name="description" content="Serviços da Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana-PE: peça pelo celular e veja como está seu pedido.">
 <meta name="theme-color" content="#0b5fa5">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SEAPPA Conecta">
 <meta property="og:title" content="SEAPPA Conecta — Goiana-PE">
-<meta property="og:description" content="Agricultura, Pesca e Proteção Animal num só lugar: solicite o serviço e acompanhe sua solicitação com protocolo.">
+<meta property="og:description" content="Agricultura, Pesca e Proteção Animal num só lugar: peça o serviço e veja como está seu pedido.">
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
@@ -249,10 +249,10 @@ function abrirServico(id) {
     <p>${descricaoServico(s)}</p>
     <ul class="modal-passos">
       <li>Preencha o formulário pelo celular ou computador.</li>
-      <li>Você recebe um <b>protocolo</b> na hora.</li>
+      <li>Você recebe o <b>número do seu pedido</b> na hora.</li>
       <li>Acompanhe o andamento em “Veja como está seu pedido”.</li>
     </ul>
-    <a class="botao-grande" href="#/novo/${s.id}">Solicitar agora</a>`;
+    <a class="botao-grande" href="#/novo/${s.id}">Pedir agora</a>`;
   $('#modal').hidden = false;
   document.body.style.overflow = 'hidden';
   $('#modal-fechar').focus();
@@ -281,7 +281,7 @@ function inicio() {
 
   <section class="atalhos" aria-label="Atalhos rápidos">
     <a href="#/caf"><span class="atalho-icone folha"></span><b>Cadastro do CAF</b><small>Agricultura familiar</small></a>
-    <a href="#/consulta"><span class="atalho-icone protocolo"></span><b>Acompanhar solicitação</b><small>Com protocolo e código</small></a>
+    <a href="#/consulta"><span class="atalho-icone protocolo"></span><b>Ver meu pedido</b><small>Só com o número</small></a>
     <a href="#/entrar"><span class="atalho-icone pessoa"></span><b>Área do cidadão</b><small>Entrar ou criar conta</small></a>
     <a href="admin.html"><span class="atalho-icone painel"></span><b>Área do servidor</b><small>Painel da equipe SEAPPA</small></a>
     <button type="button" data-atalho="animal"><span class="atalho-icone pata"></span><b>Denunciar maus-tratos</b><small>Pode ser anônimo</small></button>
@@ -355,7 +355,7 @@ function inicio() {
     <div>
       <p><b>1. Escolha o serviço</b><br>Busque pelo nome ou toque numa área.</p>
       <p><b>2. Preencha o formulário</b><br>Pelo celular mesmo, em poucos minutos.</p>
-      <p><b>3. Guarde o protocolo</b><br>Você recebe o número do protocolo na hora.</p>
+      <p><b>3. Guarde o número</b><br>Você recebe o número do seu pedido na hora.</p>
       <p><b>4. Acompanhe</b><br>Consulte o andamento quando quiser, sem sair de casa.</p>
     </div>
   </section>`;
@@ -424,9 +424,9 @@ function inicio() {
 
   aoEnviar($('#form-processo'), async d => {
     const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase() }));
-    if (!r) throw Error('Protocolo não encontrado. Confira o número e tente de novo.');
+    if (!r) throw Error('Número não encontrado. Confira e tente de novo.');
     $('#resultado-processo').innerHTML =
-      `<p><b>${h(r.tipo || r.servico || 'Solicitação')}</b> — status: <b>${h(r.status)}</b></p>` +
+      `<p><b>${h(r.tipo || r.servico || 'Pedido')}</b> — status: <b>${h(r.status)}</b></p>` +
       ((r.aberta||r.criado_em) ? `<p class="nota">Registrada em ${data(r.aberta||r.criado_em)}</p>` : '');
   });
 
@@ -452,7 +452,7 @@ function inicio() {
 async function enviarAnexos() {
   const input = $('#anexos');
   const arquivos = input ? [...input.files] : [];
-  if (arquivos.length > 3) throw Error('No máximo 3 arquivos por solicitação.');
+  if (arquivos.length > 3) throw Error('No máximo 3 arquivos por pedido.');
   const caminhos = [];
   for (const arq of arquivos) {
     if (arq.size > 5 * 1024 * 1024) throw Error('Arquivo "' + arq.name + '" passa de 5 MB.');
@@ -553,8 +553,8 @@ function formularioCAF() {
     app.innerHTML = `<section class="hero"><h1>Agendamento recebido</h1>
       <p>Anote ou tire foto deste número.
       A equipe entrará em contato para confirmar o dia da visita.</p></section>
-      <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p>
-      <p>Registrado em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
+      <p>Número do seu pedido (protocolo)</p><p class="codigo">${h(r.protocolo)}</p>
+      <p>Registrado em ${data(r.criado_em)}</p><a href="#/consulta">Ver meu pedido</a>`;
   });
 }
 
@@ -602,8 +602,8 @@ function formulario(id) {
     d.descricao += '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não');
     const r = await q(db.rpc('registrar', { p: d }));
     app.innerHTML = `<section class="hero"><h1>Pedido recebido!</h1><p>Anote ou tire foto deste número.</p></section>
-      <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p>
-      <p>Registrada em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
+      <p>Número do seu pedido (protocolo)</p><p class="codigo">${h(r.protocolo)}</p>
+      <p>Registrada em ${data(r.criado_em)}</p><a href="#/consulta">Ver meu pedido</a>`;
   });
 }
 
@@ -613,7 +613,7 @@ function consulta() {
   aoEnviar($('#f'), async d => {
     $('#r').innerHTML = '';
     const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase() }));
-    if (!r) throw Error('Protocolo não encontrado. Confira o número e tente de novo.');
+    if (!r) throw Error('Número não encontrado. Confira e tente de novo.');
     aviso('', false);
     $('#r').innerHTML = `<h2>${h(r.status)}</h2><p><b>${h(r.protocolo)}</b>: ${h(r.tipo)}<br>Setor: ${h(r.setor)}<br>
       Aberta em ${data(r.aberta)}<br>Última atualização em ${data(r.atualizada)}</p>
