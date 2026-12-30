@@ -1183,3 +1183,9 @@ form button{min-height:56px;font-size:1.1rem;font-weight:800}
 label{font-weight:700}
 .nota{font-size:1rem}
 .codigo{font-size:1.6rem!important;font-weight:900;letter-spacing:.04em}
+
+.ouvir-btn{background:#ffd21f;color:#123a7d;border:0;border-radius:999px;
+  padding:.35rem .9rem;font-weight:800;cursor:pointer;margin-right:.6rem}
+.passos-nav{display:flex;gap:.7rem;margin-top:1rem}
+.passos-nav button{flex:1}
+.passo-indicador{font-weight:800;color:#0b4fd8;margin:.4rem 0}

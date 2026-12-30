@@ -11,11 +11,11 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=64">
+<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=65">
 </head>
 <body>
 <div class="barra-topo">
-  <span class="atalhos-acessibilidade"><a href="#app">Ir para Menu <b>1</b></a><a href="#busca">Ir para Buscador <b>2</b></a><a href="#mapa-goiana">Ir para o Mapa <b>3</b></a></span>
+  <button type="button" id="ouvir-pagina" class="ouvir-btn">🔊 Ouvir</button><span class="atalhos-acessibilidade"><a href="#app">Ir para Menu <b>1</b></a><a href="#busca">Ir para Buscador <b>2</b></a><a href="#mapa-goiana">Ir para o Mapa <b>3</b></a></span>
   <span class="acessibilidade">
     <button type="button" id="fonte-menor" aria-label="Diminuir fonte">A−</button>
     <button type="button" id="fonte-normal" aria-label="Fonte normal">A</button>
@@ -27,7 +27,7 @@
   <button type="button" id="menu-mobile" aria-label="Abrir menu" aria-expanded="false">☰ <span>Menu</span></button>
   <a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a>
   <nav><a href="#/">Serviços</a><a href="#/caf">Cadastro do CAF</a>
-    <a href="#/consulta">Acompanhe sua solicitação</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button></nav>
+    <a href="#/consulta">Veja como está seu pedido</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button></nav>
 </header>
 <main id="app">Carregando…</main>
 <section class="mapa-secao" id="mapa-goiana">
@@ -104,7 +104,7 @@
     <p>Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana.</p>
   </div>
   <div>
-    <p><a href="#/">Serviços</a> · <a href="#/consulta">Acompanhe sua solicitação</a> · <a href="#/entrar">Área do cidadão</a> · <a href="admin.html">Área do servidor</a></p>
+    <p><a href="#/">Serviços</a> · <a href="#/consulta">Veja como está seu pedido</a> · <a href="#/entrar">Área do cidadão</a> · <a href="admin.html">Área do servidor</a></p>
     <p class="nota">Em caso de emergência com animal ou risco à vida, procure imediatamente os canais oficiais de emergência.</p>
   </div>
 </footer>
@@ -250,7 +250,7 @@ function abrirServico(id) {
     <ul class="modal-passos">
       <li>Preencha o formulário pelo celular ou computador.</li>
       <li>Você recebe um <b>protocolo</b> na hora.</li>
-      <li>Acompanhe o andamento em “Acompanhe sua solicitação”.</li>
+      <li>Acompanhe o andamento em “Veja como está seu pedido”.</li>
     </ul>
     <a class="botao-grande" href="#/novo/${s.id}">Solicitar agora</a>`;
   $('#modal').hidden = false;
@@ -311,10 +311,10 @@ function inicio() {
   <div class="divisor-ondas" aria-hidden="true"></div>
 
   <section class="acompanhe-processo">
-    <h2>Acompanhe um Processo</h2>
-    <p>Informe o número do protocolo que você recebeu ao enviar a solicitação.</p>
+    <h2>Veja como está seu pedido</h2>
+    <p>Digite o número que você recebeu quando fez o pedido.</p>
     <form id="form-processo">
-      <input name="p" required placeholder="Número do protocolo (SEP-2026-00001)" aria-label="Número do protocolo">
+      <input name="p" required placeholder="Número do seu pedido (SEP-2026-00001)" aria-label="Número do seu pedido">
       <button aria-label="Consultar processo">⌕</button>
     </form>
     <p id="aviso" role="alert"></p>
@@ -335,7 +335,7 @@ function inicio() {
       <a href="#/novo/assistencia"><span>🧑‍🌾</span><b>Assistência Técnica</b></a>
       <a href="#/novo/cad_pescador"><span>🎣</span><b>Cadastro de Pescador</b></a>
       <a href="#/novo/cad_agricultor"><span>👨‍🌾</span><b>Cadastro de Agricultor</b></a>
-      <a href="#/consulta"><span>🔎</span><b>Acompanhar Solicitação</b></a>
+      <a href="#/consulta"><span>🔎</span><b>Ver meu pedido</b></a>
     </div>
   </section>
 
@@ -491,7 +491,7 @@ function formularioCAF() {
     <label class="linha"><input type="checkbox" name="documentos" required>Estou ciente dos documentos que preciso apresentar na visita</label>
     <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
-    <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber novidades da minha solicitação no WhatsApp</label>
+    <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este agendamento (LGPD).</p>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Agendar visita do CAF</button></form>`;
   aoEnviar($('#f'), async d => {
@@ -513,7 +513,7 @@ function formularioCAF() {
         '\nCiente dos documentos: sim' + '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não') + (anexos.length ? '\nAnexos: ' + anexos.join(' | ') : '')
     } }));
     app.innerHTML = `<section class="hero"><h1>Agendamento recebido</h1>
-      <p>Anote ou fotografe o número do protocolo.
+      <p>Anote ou tire foto deste número.
       A equipe entrará em contato para confirmar o dia da visita.</p></section>
       <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p>
       <p>Registrado em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
@@ -536,13 +536,13 @@ function formulario(id) {
     ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
     ${campo('comunidade','Comunidade ou localidade','required maxlength="120"')}
-    ${campo('endereco', s.setor_id === 'animal' ? 'Local da ocorrência e ponto de referência' : 'Endereço ou localização','required maxlength="300"')}
-    ${id === 'castracao' ? '' : '<label>Descrição detalhada<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
+    ${campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
+    ${id === 'castracao' ? '' : '<label>Conte o que está acontecendo<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
     <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
-    <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber novidades da minha solicitação no WhatsApp</label>
+    <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
     <p class="nota">Seus dados são usados somente para este atendimento (LGPD).</p>
-    <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Enviar solicitação</button></form>`;
+    <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Enviar meu pedido</button></form>`;
   // Fieldset desativado não é validado nem enviado
   if (s.anonimo) $('#anon').onchange = e => { $('#ident').disabled = $('#ident').hidden = e.target.checked; };
   aoEnviar($('#f'), async d => {
@@ -562,14 +562,14 @@ function formulario(id) {
     if (anexos.length) d.descricao += '\nAnexos: ' + anexos.join(' | ');
     d.descricao += '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não');
     const r = await q(db.rpc('registrar', { p: d }));
-    app.innerHTML = `<section class="hero"><h1>Solicitação recebida</h1><p>Anote ou fotografe o número do protocolo.</p></section>
+    app.innerHTML = `<section class="hero"><h1>Pedido recebido!</h1><p>Anote ou tire foto deste número.</p></section>
       <p>Protocolo</p><p class="codigo">${h(r.protocolo)}</p>
       <p>Registrada em ${data(r.criado_em)}</p><a href="#/consulta">Acompanhar solicitação</a>`;
   });
 }
 
 function consulta() {
-  app.innerHTML = `<h1>Acompanhe sua solicitação</h1><form id="f">${campo('p','Número do protocolo','required placeholder="SEP-2026-00001"')}
+  app.innerHTML = `<h1>Veja como está seu pedido</h1><form id="f">${campo('p','Número do seu pedido','required placeholder="SEP-2026-00001"')}
     <p id="aviso" role="alert"></p><button>Consultar</button></form><div id="r"></div>`;
   aoEnviar($('#f'), async d => {
     $('#r').innerHTML = '';
@@ -729,5 +729,15 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
   b.setAttribute('aria-expanded',aberto);};
  document.querySelectorAll('header nav a').forEach(a=>a.onclick=()=>{
   document.body.classList.remove('menu-aberto');});})();
-</script><script src="https://www.google.com/recaptcha/api.js" async defer></script></body>
+</script><script src="https://www.google.com/recaptcha/api.js" async defer></script><script>
+document.getElementById('ouvir-pagina')?.addEventListener('click',function(){
+  if(speechSynthesis.speaking){speechSynthesis.cancel();this.textContent='🔊 Ouvir';return;}
+  const texto=document.querySelector('main')?.innerText||document.body.innerText;
+  const fala=new SpeechSynthesisUtterance(texto.slice(0,2500));
+  fala.lang='pt-BR';fala.rate=.92;
+  fala.onend=()=>this.textContent='🔊 Ouvir';
+  this.textContent='⏹ Parar';
+  speechSynthesis.speak(fala);
+});
+</script></body>
 </html>
