@@ -1279,3 +1279,9 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
 .mare-area{animation:mareEntra .8s ease both}
 .mare-item{transition:transform .2s}.mare-item:hover{transform:translateY(-3px)}
 @media(max-width:560px){.mare-dia span{display:none}.mare-dia b{font-size:1.05rem}}
+
+.mare-semana-nav b{white-space:nowrap;font-size:1rem}
+.mare-dia-titulo{font-size:1.15rem}
+.mare-toque{background:#fff7ed;border:2px dashed #fdba74;border-radius:12px;
+  padding:.7rem 1rem;font-weight:700;text-align:center}
+.mare-curva{cursor:pointer;touch-action:pan-y}
