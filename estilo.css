@@ -1325,3 +1325,14 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
 }
 body.painel-interno .flutuantes{display:none!important}
 body.painel-interno #acessibilidade-btn{display:none!important}
+
+.relatorio-form{display:grid;gap:1rem;max-width:560px}
+.relatorio-form label{display:grid;gap:.35rem;font-weight:800}
+.relatorio-form select,.relatorio-form input{min-height:54px;border-radius:12px;
+  border:2px solid #bae6fd;padding:.6rem .9rem;width:100%}
+.relatorio-datas{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.relatorio-atalhos{display:flex;gap:.6rem}
+.relatorio-atalhos button{flex:1;background:#e0f2fe;color:#075985;border:0;
+  border-radius:999px;padding:.75rem;font-weight:900;cursor:pointer}
+.relatorio-gerar{background:#0369a1;color:#fff;border:0;border-radius:999px;
+  padding:1rem;font-size:1.15rem;font-weight:900;cursor:pointer}

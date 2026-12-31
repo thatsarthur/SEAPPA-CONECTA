@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=77">
+<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=78">
 </head>
 <body class="painel-interno">
 <div style="padding:10px 18px"><a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a></div>
@@ -77,6 +77,83 @@ async function painel() {
 }
 
 
+
+function relatorio() {
+  const hoje = new Date(), iso = d => d.toISOString().slice(0, 10);
+  const geral = eu.papel === 'admin' || eu.funcao === 'secretario';
+  app.innerHTML = `<button class="link" id="voltar">← Voltar ao painel</button>
+  <section class="relatorio">
+    <h1>📊 Gerar relatório</h1>
+    <form id="rel-form" class="relatorio-form">
+      <label>Área
+        <select name="area">
+          <option value="">${geral ? 'Todas as áreas' : 'Minha área'}</option>
+          <option value="agricultura">🌱 Agricultura</option>
+          <option value="pesca">🐟 Pesca</option>
+          <option value="animal">🐾 Proteção Animal</option>
+        </select></label>
+      <label>Serviço
+        <select name="servico"><option value="">Todos os serviços</option>
+        ${servicos.map(s => `<option value="${s.id}">${h(s.nome)}</option>`).join('')}
+        </select></label>
+      <div class="relatorio-datas">
+        <label>De <input type="date" name="de" required value="${iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1))}"></label>
+        <label>Até <input type="date" name="ate" required value="${iso(hoje)}"></label>
+      </div>
+      <div class="relatorio-atalhos">
+        <button type="button" data-preset="semana">Esta semana</button>
+        <button type="button" data-preset="mes">Este mês</button>
+      </div>
+      <label>Progresso
+        <select name="progresso">
+          <option value="">Todos</option>
+          <option>Não iniciado</option>
+          <option>Em processo</option>
+          <option>Resolvido</option>
+        </select></label>
+      <button class="relatorio-gerar">Gerar relatório</button>
+    </form>
+    <div id="rel-salvos"></div>
+  </section>`;
+  document.getElementById('voltar').onclick = () => painel();
+  const form = document.getElementById('rel-form');
+  form.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+    const agora = new Date();
+    if (b.dataset.preset === 'semana') {
+      const ini = new Date(agora); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7));
+      form.de.value = iso(ini);
+    } else form.de.value = iso(new Date(agora.getFullYear(), agora.getMonth(), 1));
+    form.ate.value = iso(agora);
+  });
+  form.onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    relatorioResultado(d.de, d.ate, d.area, d.servico, d.progresso);
+  };
+  listarRelatoriosSalvos();
+}
+async function listarRelatoriosSalvos() {
+  const el = document.getElementById('rel-salvos');
+  if (!el) return;
+  const { data: salvos, error } = await db.from('relatorios')
+    .select('id,titulo,autor_nome,criado_em,resumo').order('criado_em', { ascending: false }).limit(30);
+  if (error) { el.innerHTML = ''; return; }
+  el.innerHTML = '<h2>💾 Relatórios salvos</h2>' + (salvos.length ? salvos.map(r =>
+    `<p><button class="link" data-rel="${r.id}">${h(r.titulo)}</button>
+     <small>por ${h(r.autor_nome || '')} em ${data(r.criado_em)}</small>
+     <button class="link" data-rel-apagar="${r.id}">apagar</button></p>`).join('')
+    : '<p class="nota">Nenhum relatório salvo ainda.</p>');
+  el.querySelectorAll('[data-rel]').forEach(b => b.onclick = async () => {
+    const { data: r } = await db.from('relatorios').select('*').eq('id', b.dataset.rel).single();
+    if (r) relatorioSalvo(r);
+  });
+  el.querySelectorAll('[data-rel-apagar]').forEach(b => b.onclick = async () => {
+    if (!confirm('Apagar este relatório salvo?')) return;
+    await db.from('relatorios').delete().eq('id', b.dataset.relApagar);
+    listarRelatoriosSalvos();
+  });
+}
+
 function progresso(status) {
   return {
     'Recebida': [15, '#dc2626', 'Não iniciado'],
@@ -87,13 +164,16 @@ function progresso(status) {
     'Indeferida': [100, '#6b7280', 'Indeferido']
   }[status] || [15, '#dc2626', status];
 }
-function relatorio(de, ate) {
+function relatorioResultado(de, ate, areaFiltro, servicoFiltro, progressoFiltro) {
   const hoje = new Date(), iso = d => d.toISOString().slice(0, 10);
   de = de || iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
   ate = ate || iso(hoje);
   const itens = lista.filter(s => {
     const d = new Date(s.criado_em);
-    return d >= new Date(de + 'T00:00') && d <= new Date(ate + 'T23:59:59');
+    return d >= new Date(de + 'T00:00') && d <= new Date(ate + 'T23:59:59')
+      && (!areaFiltro || s.setor_id === areaFiltro)
+      && (!servicoFiltro || s.servico_id === servicoFiltro)
+      && (!progressoFiltro || progresso(s.status)[2] === progressoFiltro);
   });
   const areas = [['agricultura','🌱 Agricultura'],['pesca','🐟 Pesca'],['animal','🐾 Proteção Animal']];
   const grupos = areas.map(([id, nome]) => [nome, itens.filter(s => s.setor_id === id)])
@@ -109,15 +189,11 @@ function relatorio(de, ate) {
       <p>Período: <b>${de.split('-').reverse().join('/')}</b> a <b>${ate.split('-').reverse().join('/')}</b> ·
       Gerado por ${h(eu.nome || '')} em ${data(new Date().toISOString())}</p></div>
     </header>
-    <form id="rel-form" class="relatorio-controles nao-imprimir">
-      <button type="button" data-preset="semana">Esta semana</button>
-      <button type="button" data-preset="mes">Este mês</button>
-      <label>De <input type="date" name="de" value="${de}"></label>
-      <label>Até <input type="date" name="ate" value="${ate}"></label>
-      <button>Gerar</button>
+    <p class="relatorio-controles nao-imprimir">
       <button type="button" id="rel-pdf">⬇️ Baixar em PDF</button>
       <button type="button" id="rel-salvar">💾 Salvar relatório</button>
-    </form>
+      <button type="button" id="rel-novo">➕ Novo relatório</button>
+    </p>
     <div class="relatorio-resumo">
       <div><b>${itens.length}</b><span>Total</span></div>
       <div class="res-vermelho"><b>${conta('Não iniciado')}</b><span>🔴 Não iniciado</span></div>
@@ -151,7 +227,7 @@ function relatorio(de, ate) {
         nome: s.nome, comunidade: s.comunidade, endereco: s.endereco, status: s.status }))
     });
     if (error) return alert('Não consegui salvar. Rode o arquivo relatorios-salvos.sql no Supabase. ' + error.message);
-    alert('Relatório salvo!'); listarSalvos();
+    alert('Relatório salvo!'); relatorio();
   };
   async function listarSalvos() {
     const el = document.getElementById('rel-salvos');
@@ -174,18 +250,7 @@ function relatorio(de, ate) {
     });
   }
   listarSalvos();
-  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
-    const agora = new Date();
-    if (b.dataset.preset === 'semana') {
-      const ini = new Date(agora); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7));
-      relatorio(iso(ini), iso(agora));
-    } else relatorio(iso(new Date(agora.getFullYear(), agora.getMonth(), 1)), iso(agora));
-  });
-  document.getElementById('rel-form').onsubmit = e => {
-    e.preventDefault();
-    const d = Object.fromEntries(new FormData(e.currentTarget));
-    relatorio(d.de, d.ate);
-  };
+  document.getElementById('rel-novo').onclick = () => relatorio();
 }
 
 
