@@ -341,6 +341,7 @@ function inicio() {
     <p>Digite o número que você recebeu quando fez o pedido.</p>
     <form id="form-processo">
       <input name="p" required placeholder="Número do seu pedido (SEP-2026-00001)" aria-label="Número do seu pedido">
+      <input name="t" inputmode="numeric" maxlength="4" placeholder="4 últimos do seu telefone" aria-label="4 últimos dígitos do telefone">
       <button aria-label="Consultar processo">⌕</button>
     </form>
     <p id="aviso" role="alert"></p>
@@ -449,8 +450,8 @@ function inicio() {
   document.querySelectorAll('[data-perfil]').forEach(b => b.onclick = () => irParaArea(b.dataset.perfil));
 
   aoEnviar($('#form-processo'), async d => {
-    const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase() }));
-    if (!r) throw Error('Número não encontrado. Confira e tente de novo.');
+    const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase(), p_telefone4: (d.t || '').replace(/\D/g, '') }));
+    if (!r) throw Error('Não encontrei. Confira o número e os 4 últimos do telefone.');
     $('#resultado-processo').innerHTML =
       `<p><b>${h(r.tipo || r.servico || 'Pedido')}</b> — status: <b>${h(r.status)}</b></p>` +
       ((r.aberta||r.criado_em) ? `<p class="nota">Registrada em ${data(r.aberta||r.criado_em)}</p>` : '');
@@ -645,12 +646,12 @@ function formulario(id) {
 }
 
 function consulta() {
-  app.innerHTML = `<h1>Veja como está seu pedido</h1><form id="f">${campo('p','Número do seu pedido','required placeholder="SEP-2026-00001"')}
+  app.innerHTML = `<h1>Veja como está seu pedido</h1><form id="f">${campo('p','Número do seu pedido','required placeholder="SEP-2026-00001"')}${campo('t','4 últimos dígitos do seu telefone','inputmode="numeric" maxlength="4" placeholder="Ex.: 1234"')}<p class="nota">Denúncia anônima: deixe o telefone em branco.</p>
     <p id="aviso" role="alert"></p><button>Consultar</button></form><div id="r"></div>`;
   aoEnviar($('#f'), async d => {
     $('#r').innerHTML = '';
-    const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase() }));
-    if (!r) throw Error('Número não encontrado. Confira e tente de novo.');
+    const r = await q(db.rpc('consultar_protocolo', { p_protocolo: d.p.trim().toUpperCase(), p_telefone4: (d.t || '').replace(/\D/g, '') }));
+    if (!r) throw Error('Não encontrei. Confira o número e os 4 últimos do telefone.');
     aviso('', false);
     $('#r').innerHTML = `<h2>${h(r.status)}</h2><p><b>${h(r.protocolo)}</b>: ${h(r.tipo)}<br>Setor: ${h(r.setor)}<br>
       Aberta em ${data(r.aberta)}<br>Última atualização em ${data(r.atualizada)}</p>
