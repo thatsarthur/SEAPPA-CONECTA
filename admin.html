@@ -57,7 +57,7 @@ async function painel() {
     ${campo('com','Comunidade',`value="${h(f.com)}"`)}${campo('de','De',`type="date" value="${h(f.de)}"`)}${campo('ate','Até',`type="date" value="${h(f.ate)}"`)}
   </form>
   <div class="rolagem"><table><tr>${['Protocolo','Data','Solicitante','Setor','Serviço','Comunidade','Status','Responsável'].map(c => `<th>${c}</th>`).join('')}</tr>
-  ${v.map(s => `<tr><td><button class="link" data-id="${s.id}">${s.protocolo}</button></td><td>${data(s.criado_em)}</td><td>${h(s.nome || 'Anônimo')}</td>
+  ${v.map(s => `<tr><td><button class="link" data-id="${h(s.id)}">${h(s.protocolo)}</button></td><td>${data(s.criado_em)}</td><td>${h(s.nome || 'Anônimo')}</td>
     <td>${h(s.setor_id)}</td><td>${h(nomeDe(servicos, s.servico_id))}</td><td>${h(s.comunidade)}</td><td>${h(s.status)}</td><td>${h(nomeDe(equipe, s.responsavel_id))}</td></tr>`).join('') || '<tr><td colspan="8">Nenhuma solicitação encontrada.</td></tr>'}
   </table></div>`;
   app.querySelectorAll('[data-aprovar]').forEach(b => b.onclick = async () => {
@@ -350,14 +350,6 @@ async function detalhe(id) {
 
 $('#sair').onclick = async e => { e.preventDefault(); await db.auth.signOut(); location.reload(); };
 carregar().catch(() => { app.innerHTML = '<p class="erro">Não foi possível carregar o painel. Verifique a configuração do Supabase.</p>'; });
-</script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script>
-  window.supabaseClient = window.supabase.createClient(
-    window.SEAPPA_SUPABASE_URL,
-    window.SEAPPA_SUPABASE_PUBLISHABLE_KEY
-  );
 </script>
 <script>
 (function(){const salvo=localStorage.getItem('seappa-tema');

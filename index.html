@@ -702,14 +702,6 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') fechar
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
 onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>window.scrollTo(0,0)); }; rota();
 </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script>
-  window.supabaseClient = window.supabase.createClient(
-    window.SEAPPA_SUPABASE_URL,
-    window.SEAPPA_SUPABASE_PUBLISHABLE_KEY
-  );
-</script>
 <script>
 (function(){const salvo=localStorage.getItem('seappa-tema');
  if(salvo==='escuro')document.documentElement.dataset.tema='escuro';
@@ -939,7 +931,8 @@ document.getElementById('ouvir-pagina')?.addEventListener('click',function(){
    if(cache[chave]){dados=cache[chave];mostrar();return;}
    corpo.innerHTML='<p class="nota">Carregando a maré…</p>';
    try{
-     const r=await fetch('https://marine-api.open-meteo.com/v1/marine?latitude=-7.62&longitude=-34.81&hourly=sea_level_height_msl&start_date='+iso(ini)+'&end_date='+iso(fim)+'&timezone=America%2FRecife');
+     const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),6000);
+     const r=await fetch('https://marine-api.open-meteo.com/v1/marine?latitude=-7.62&longitude=-34.81&hourly=sea_level_height_msl&start_date='+iso(ini)+'&end_date='+iso(fim)+'&timezone=America%2FRecife',{signal:ctrl.signal});
      const j=await r.json();
      if(!j.hourly)throw 0;
      dados=j.hourly.time.map((t,k)=>({t:new Date(t),v:j.hourly.sea_level_height_msl[k]}))
