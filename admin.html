@@ -116,6 +116,7 @@ function relatorio(de, ate) {
       <label>Até <input type="date" name="ate" value="${ate}"></label>
       <button>Gerar</button>
       <button type="button" id="rel-pdf">⬇️ Baixar em PDF</button>
+      <button type="button" id="rel-salvar">💾 Salvar relatório</button>
     </form>
     <div class="relatorio-resumo">
       <div><b>${itens.length}</b><span>Total</span></div>
@@ -123,6 +124,7 @@ function relatorio(de, ate) {
       <div class="res-amarelo"><b>${conta('Em processo')}</b><span>🟡 Em processo</span></div>
       <div class="res-verde"><b>${conta('Resolvido')}</b><span>🟢 Resolvido</span></div>
     </div>
+    <div id="rel-salvos" class="nao-imprimir"></div>
     ${grupos.map(([nome, g]) => `<h2>${nome} (${g.length})</h2>
       <div class="rolagem"><table class="relatorio-tabela">
       <tr><th>Protocolo</th><th>Data</th><th>Serviço</th><th>Quem solicitou</th><th>Onde</th><th>Progresso</th></tr>
@@ -137,6 +139,41 @@ function relatorio(de, ate) {
   </section>`;
   document.getElementById('voltar').onclick = () => painel();
   document.getElementById('rel-pdf').onclick = () => window.print();
+  document.getElementById('rel-salvar').onclick = async () => {
+    const { error } = await db.from('relatorios').insert({
+      autor_id: eu.id, autor_nome: eu.nome,
+      titulo: (geral ? 'Relatório geral' : 'Relatório da minha área') + ' ' + de + ' a ' + ate,
+      de, ate, geral,
+      resumo: { total: itens.length, nao_iniciado: conta('Não iniciado'),
+        em_processo: conta('Em processo'), resolvido: conta('Resolvido') },
+      itens: itens.map(s => ({ protocolo: s.protocolo, criado_em: s.criado_em,
+        setor_id: s.setor_id, servico: nomeDe(servicos, s.servico_id),
+        nome: s.nome, comunidade: s.comunidade, endereco: s.endereco, status: s.status }))
+    });
+    if (error) return alert('Não consegui salvar. Rode o arquivo relatorios-salvos.sql no Supabase. ' + error.message);
+    alert('Relatório salvo!'); listarSalvos();
+  };
+  async function listarSalvos() {
+    const el = document.getElementById('rel-salvos');
+    const { data: salvos, error } = await db.from('relatorios')
+      .select('id,titulo,autor_nome,criado_em,resumo').order('criado_em', { ascending: false }).limit(30);
+    if (error) { el.innerHTML = '<p class="nota">Relatórios salvos ainda não ativados no banco (arquivo relatorios-salvos.sql).</p>'; return; }
+    el.innerHTML = '<h2>💾 Relatórios salvos</h2>' + (salvos.length ? salvos.map(r =>
+      `<p><button class="link" data-rel="${r.id}">${h(r.titulo)}</button>
+       <small>por ${h(r.autor_nome || '')} em ${data(r.criado_em)} · ${r.resumo?.total ?? ''} atendimentos</small>
+       <button class="link" data-rel-apagar="${r.id}">apagar</button></p>`).join('')
+      : '<p class="nota">Nenhum relatório salvo ainda.</p>');
+    el.querySelectorAll('[data-rel]').forEach(b => b.onclick = async () => {
+      const { data: r } = await db.from('relatorios').select('*').eq('id', b.dataset.rel).single();
+      if (r) relatorioSalvo(r);
+    });
+    el.querySelectorAll('[data-rel-apagar]').forEach(b => b.onclick = async () => {
+      if (!confirm('Apagar este relatório salvo?')) return;
+      await db.from('relatorios').delete().eq('id', b.dataset.relApagar);
+      listarSalvos();
+    });
+  }
+  listarSalvos();
   document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
     const agora = new Date();
     if (b.dataset.preset === 'semana') {
@@ -151,6 +188,30 @@ function relatorio(de, ate) {
   };
 }
 
+
+function relatorioSalvo(r) {
+  const itens = r.itens || [];
+  const areas = [['agricultura','🌱 Agricultura'],['pesca','🐟 Pesca'],['animal','🐾 Proteção Animal']];
+  app.innerHTML = `<button class="link nao-imprimir" id="voltar">← Voltar</button>
+  <section class="relatorio">
+    <header class="relatorio-topo"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta">
+      <div><h1>${h(r.titulo)}</h1>
+      <p>Salvo por ${h(r.autor_nome || '')} em ${data(r.criado_em)} · ${itens.length} atendimentos</p></div></header>
+    <p class="nao-imprimir"><button type="button" onclick="window.print()">⬇️ Baixar em PDF</button></p>
+    ${areas.map(([id, nome]) => {
+      const g = itens.filter(s => s.setor_id === id);
+      if (!g.length) return '';
+      return `<h2>${nome} (${g.length})</h2><div class="rolagem"><table class="relatorio-tabela">
+      <tr><th>Protocolo</th><th>Data</th><th>Serviço</th><th>Quem solicitou</th><th>Onde</th><th>Progresso</th></tr>
+      ${g.map(s => { const [pct, cor, rotulo] = progresso(s.status); return `<tr>
+        <td>${h(s.protocolo)}</td><td>${data(s.criado_em)}</td><td>${h(s.servico || '')}</td>
+        <td>${h(s.nome || 'Anônimo')}</td><td>${h(s.comunidade || '-')}</td>
+        <td class="cel-progresso"><span class="barra"><i style="width:${pct}%;background:${cor}"></i></span>
+        <small style="color:${cor}"><b>${rotulo}</b> · ${h(s.status)}</small></td></tr>`; }).join('')}
+      </table></div>`; }).join('')}
+  </section>`;
+  document.getElementById('voltar').onclick = () => relatorio();
+}
 async function detalhe(id) {
   const s = await q(db.from('solicitacoes').select('*').eq('id', id).single());
   const hist = await q(db.from('historico').select('*').eq('solicitacao_id', id).order('id'));
