@@ -1324,3 +1324,4 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
   .relatorio-controles button{width:100%}
 }
 body.painel-interno .flutuantes{display:none!important}
+body.painel-interno #acessibilidade-btn{display:none!important}
