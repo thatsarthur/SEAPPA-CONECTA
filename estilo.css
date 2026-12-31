@@ -1336,3 +1336,21 @@ body.painel-interno #acessibilidade-btn{display:none!important}
   border-radius:999px;padding:.75rem;font-weight:900;cursor:pointer}
 .relatorio-gerar{background:#0369a1;color:#fff;border:0;border-radius:999px;
   padding:1rem;font-size:1.15rem;font-weight:900;cursor:pointer}
+
+.salvos-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.9rem;margin-top:.8rem}
+.salvo-card{background:#fff;border:2px solid #e2e8f0;border-radius:18px;padding:1.1rem;
+  display:grid;gap:.8rem;box-shadow:0 8px 22px rgba(15,23,42,.07);
+  transition:transform .2s,border-color .2s}
+.salvo-card:hover{transform:translateY(-3px);border-color:#38bdf8}
+.salvo-topo{display:flex;gap:.8rem;align-items:flex-start}
+.salvo-icone{font-size:1.7rem;background:#e0f2fe;border-radius:14px;padding:.55rem .7rem;line-height:1}
+.salvo-topo b{display:block;line-height:1.35}
+.salvo-topo small{color:#64748b}
+.salvo-numeros{display:flex;gap:.45rem;flex-wrap:wrap}
+.salvo-numeros span{background:#f1f5f9;border-radius:999px;padding:.35rem .75rem;font-size:.9rem}
+.chip-vermelho{background:#fee2e2!important}.chip-amarelo{background:#fef3c7!important}
+.chip-verde{background:#dcfce7!important}
+.salvo-acoes{display:flex;gap:.6rem}
+.salvo-acoes button{flex:1;border:0;border-radius:999px;padding:.75rem;font-weight:900;
+  cursor:pointer;background:#0369a1;color:#fff}
+.salvo-acoes .salvo-apagar{background:#fee2e2;color:#b91c1c}
