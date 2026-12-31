@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=75">
+<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=76">
 </head>
-<body>
+<body class="painel-interno">
 <div style="padding:10px 18px"><a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a></div>
 <header><a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a><b>Painel interno</b><nav><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button><a href="#" id="sair">Sair</a></nav></header>
 <main id="app">Carregando…</main>
@@ -106,7 +106,7 @@ function relatorio(de, ate) {
       <img src="logo-seappa-conecta.png" alt="SEAPPA Conecta">
       <div><h1>Relatório ${geral ? 'geral' : 'da minha área'}</h1>
       <p>Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana-PE</p>
-      <p>Período: <b>${data(de + 'T12:00')}</b> a <b>${data(ate + 'T12:00')}</b> ·
+      <p>Período: <b>${de.split('-').reverse().join('/')}</b> a <b>${ate.split('-').reverse().join('/')}</b> ·
       Gerado por ${h(eu.nome || '')} em ${data(new Date().toISOString())}</p></div>
     </header>
     <form id="rel-form" class="relatorio-controles nao-imprimir">

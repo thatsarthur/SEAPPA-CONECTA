@@ -1313,3 +1313,14 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
   .rolagem{overflow:visible!important}
   @page{margin:12mm}
 }
+
+/* Relatório no celular */
+@media(max-width:760px){
+  .relatorio-topo{flex-direction:column;text-align:center;gap:.6rem}
+  .relatorio-topo img{width:130px}
+  .relatorio-controles{display:grid;grid-template-columns:1fr 1fr}
+  .relatorio-controles label{display:grid;gap:.3rem;font-weight:800}
+  .relatorio-controles input{width:100%}
+  .relatorio-controles button{width:100%}
+}
+body.painel-interno .flutuantes{display:none!important}
