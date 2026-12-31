@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=74">
+<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=75">
 </head>
 <body>
 <div style="padding:10px 18px"><a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a></div>
@@ -41,7 +41,10 @@ async function painel() {
     && (!f.de || new Date(s.criado_em) >= new Date(f.de + 'T00:00')) && (!f.ate || new Date(s.criado_em) <= new Date(f.ate + 'T23:59:59')));
   const pendentes = eu.papel === 'admin'
     ? await q(db.from('perfis').select('*').eq('acesso_status', 'pendente').order('nome')) : [];
-  app.innerHTML = `${pendentes.length ? `<section><h2>Cadastros de servidores aguardando aprovação (${pendentes.length})</h2>
+  app.innerHTML = `<section class="relatorio-chamada"><h2>📊 Relatórios</h2>
+    <p>Gere o relatório da sua área por semana, mês ou período escolhido.</p>
+    <button type="button" id="abrir-relatorio">Gerar relatório</button></section>
+  ${pendentes.length ? `<section><h2>Cadastros de servidores aguardando aprovação (${pendentes.length})</h2>
     <div class="rolagem"><table><tr><th>Nome</th><th>Matrícula</th><th>Função</th><th>Aprovar como</th><th></th></tr>
     ${pendentes.map(p => `<tr><td>${h(p.nome)}</td><td>${h(p.matricula || '-')}</td><td>${h({agronomo_caf:'Engenheiro agrônomo (com CAF)',agronomo:'Engenheiro agrônomo (sem CAF)',ambiental:'Engenheiro ambiental',pesca:'Engenheiro de pesca / Diretor de pesca',diretor_agricultura:'Diretor de agricultura',secretaria:'Secretaria',secretario:'Secretário'}[p.funcao || p.cargo] || p.cargo || '-')}</td>
       <td><select id="papel-${p.id}"><option value="servidor">Servidor</option><option value="gestor">Gestor</option><option value="admin">Administrador</option></select></td>
@@ -68,8 +71,84 @@ async function painel() {
     if (error) return alert('Não foi possível recusar: ' + error.message);
     carregar();
   });
+  document.getElementById('abrir-relatorio').onclick = () => relatorio();
   $('#filtros').onchange = e => { filtro = Object.fromEntries(new FormData(e.currentTarget)); painel(); };
   app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => detalhe(b.dataset.id).catch(x => alert(x.message)));
+}
+
+
+function progresso(status) {
+  return {
+    'Recebida': [15, '#dc2626', 'Não iniciado'],
+    'Em análise': [45, '#f59e0b', 'Em processo'],
+    'Em atendimento': [70, '#f59e0b', 'Em processo'],
+    'Aguardando informações': [55, '#f59e0b', 'Em processo'],
+    'Concluída': [100, '#16a34a', 'Resolvido'],
+    'Indeferida': [100, '#6b7280', 'Indeferido']
+  }[status] || [15, '#dc2626', status];
+}
+function relatorio(de, ate) {
+  const hoje = new Date(), iso = d => d.toISOString().slice(0, 10);
+  de = de || iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+  ate = ate || iso(hoje);
+  const itens = lista.filter(s => {
+    const d = new Date(s.criado_em);
+    return d >= new Date(de + 'T00:00') && d <= new Date(ate + 'T23:59:59');
+  });
+  const areas = [['agricultura','🌱 Agricultura'],['pesca','🐟 Pesca'],['animal','🐾 Proteção Animal']];
+  const grupos = areas.map(([id, nome]) => [nome, itens.filter(s => s.setor_id === id)])
+    .filter(([, g]) => g.length);
+  const conta = rotulo => itens.filter(s => progresso(s.status)[2] === rotulo).length;
+  const geral = eu.papel === 'admin' || eu.funcao === 'secretario';
+  app.innerHTML = `<button class="link nao-imprimir" id="voltar">← Voltar ao painel</button>
+  <section class="relatorio">
+    <header class="relatorio-topo">
+      <img src="logo-seappa-conecta.png" alt="SEAPPA Conecta">
+      <div><h1>Relatório ${geral ? 'geral' : 'da minha área'}</h1>
+      <p>Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana-PE</p>
+      <p>Período: <b>${data(de + 'T12:00')}</b> a <b>${data(ate + 'T12:00')}</b> ·
+      Gerado por ${h(eu.nome || '')} em ${data(new Date().toISOString())}</p></div>
+    </header>
+    <form id="rel-form" class="relatorio-controles nao-imprimir">
+      <button type="button" data-preset="semana">Esta semana</button>
+      <button type="button" data-preset="mes">Este mês</button>
+      <label>De <input type="date" name="de" value="${de}"></label>
+      <label>Até <input type="date" name="ate" value="${ate}"></label>
+      <button>Gerar</button>
+      <button type="button" id="rel-pdf">⬇️ Baixar em PDF</button>
+    </form>
+    <div class="relatorio-resumo">
+      <div><b>${itens.length}</b><span>Total</span></div>
+      <div class="res-vermelho"><b>${conta('Não iniciado')}</b><span>🔴 Não iniciado</span></div>
+      <div class="res-amarelo"><b>${conta('Em processo')}</b><span>🟡 Em processo</span></div>
+      <div class="res-verde"><b>${conta('Resolvido')}</b><span>🟢 Resolvido</span></div>
+    </div>
+    ${grupos.map(([nome, g]) => `<h2>${nome} (${g.length})</h2>
+      <div class="rolagem"><table class="relatorio-tabela">
+      <tr><th>Protocolo</th><th>Data</th><th>Serviço</th><th>Quem solicitou</th><th>Onde</th><th>Progresso</th></tr>
+      ${g.map(s => { const [pct, cor, rotulo] = progresso(s.status); return `<tr>
+        <td>${h(s.protocolo)}</td><td>${data(s.criado_em)}</td>
+        <td>${h(nomeDe(servicos, s.servico_id))}</td>
+        <td>${h(s.nome || 'Anônimo')}</td>
+        <td>${h(s.comunidade || '-')}${s.endereco ? '<br><small>' + h(s.endereco) + '</small>' : ''}</td>
+        <td class="cel-progresso"><span class="barra"><i style="width:${pct}%;background:${cor}"></i></span>
+        <small style="color:${cor}"><b>${rotulo}</b> · ${h(s.status)}</small></td></tr>`; }).join('')}
+      </table></div>`).join('') || '<p>Nenhum atendimento nesse período.</p>'}
+  </section>`;
+  document.getElementById('voltar').onclick = () => painel();
+  document.getElementById('rel-pdf').onclick = () => window.print();
+  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+    const agora = new Date();
+    if (b.dataset.preset === 'semana') {
+      const ini = new Date(agora); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7));
+      relatorio(iso(ini), iso(agora));
+    } else relatorio(iso(new Date(agora.getFullYear(), agora.getMonth(), 1)), iso(agora));
+  });
+  document.getElementById('rel-form').onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget));
+    relatorio(d.de, d.ate);
+  };
 }
 
 async function detalhe(id) {

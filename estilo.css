@@ -1285,3 +1285,31 @@ form label.linha input{width:26px;height:26px;flex:none;margin-top:.15rem}
 .mare-toque{background:#fff7ed;border:2px dashed #fdba74;border-radius:12px;
   padding:.7rem 1rem;font-weight:700;text-align:center}
 .mare-curva{cursor:pointer;touch-action:pan-y}
+
+.relatorio-chamada{background:#e0f2fe;border-radius:16px;padding:1rem 1.2rem;margin-bottom:1rem}
+.relatorio{max-width:1100px;margin:0 auto}
+.relatorio-topo{display:flex;gap:1.2rem;align-items:center;border-bottom:4px solid #174ea6;
+  padding-bottom:1rem;margin-bottom:1rem}
+.relatorio-topo img{width:150px}
+.relatorio-topo h1{margin:.2rem 0}
+.relatorio-controles{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin:1rem 0}
+.relatorio-controles button{min-height:48px}
+.relatorio-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin:1rem 0}
+.relatorio-resumo>div{background:#f1f5f9;border-radius:14px;padding:1rem;text-align:center;display:grid}
+.relatorio-resumo b{font-size:2rem}
+.res-vermelho{background:#fee2e2!important}.res-amarelo{background:#fef3c7!important}
+.res-verde{background:#dcfce7!important}
+.relatorio-tabela{width:100%;border-collapse:collapse}
+.relatorio-tabela th,.relatorio-tabela td{padding:.65rem .7rem;text-align:left;
+  border-bottom:1px solid #e2e8f0;vertical-align:top}
+.relatorio-tabela th{background:#174ea6;color:#fff}
+.cel-progresso{min-width:170px}
+.barra{display:block;height:14px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:.3rem}
+.barra i{display:block;height:100%;border-radius:999px;transition:width .6s ease}
+@media print{
+  header,.nao-imprimir,.flutuantes,#aviso-cookies{display:none!important}
+  body{background:#fff!important}
+  .relatorio{max-width:none}
+  .rolagem{overflow:visible!important}
+  @page{margin:12mm}
+}
