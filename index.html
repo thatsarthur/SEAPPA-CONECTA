@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://vlibras.gov.br https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://sudzkruktmppsofefrlh.supabase.co wss://sudzkruktmppsofefrlh.supabase.co https://marine-api.open-meteo.com https://vlibras.gov.br; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Serviços da Secretaria de Agricultura, Pecuária, Pesca e Proteção Animal de Goiana-PE: peça pelo celular e veja como está seu pedido.">
 <meta name="theme-color" content="#0b5fa5">
 <meta property="og:type" content="website">
@@ -482,6 +485,8 @@ async function enviarAnexos() {
   if (arquivos.length > 3) throw Error('No máximo 3 arquivos por pedido.');
   const caminhos = [];
   for (const arq of arquivos) {
+    if (!/\.(png|jpe?g|webp|gif|heic|pdf|docx?)$/i.test(arq.name))
+      throw Error('Arquivo "' + arq.name + '" não é foto nem documento. Envie foto, PDF ou Word.');
     if (arq.size > 5 * 1024 * 1024) throw Error('Arquivo "' + arq.name + '" passa de 5 MB.');
     const caminho = crypto.randomUUID() + '/' + arq.name.replace(/[^\w.\- ]/g, '_');
     const { error } = await db.storage.from('anexos').upload(caminho, arq);
