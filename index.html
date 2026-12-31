@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <title>SEAPPA Conecta</title><link rel="preconnect" href="https://sudzkruktmppsofefrlh.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=79">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=80">
 </head>
 <body>
 <div class="barra-topo">
@@ -547,13 +547,13 @@ function formularioCAF() {
     ${campo('endereco','Endereço da propriedade','required maxlength="300"')}
     ${campo('numero','Número da casa','required maxlength="20" placeholder="Ex.: 123 ou s/n"')}
     ${campo('referencia','Ponto de referência','required maxlength="200"')}
-    ${campo('data_visita','Data da visita (segunda a sexta)','required type="date" min="'+new Date().toISOString().slice(0,10)+'"')}
+    ${campo('data_visita','Data da visita (segunda a sexta)','required type="date" min="'+(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()+'"')}
     <label>Período<select name="periodo"><option value="manhã">Manhã</option><option value="tarde">Tarde</option></select></label>
     <p class="nota">São no máximo <b>5 agendamentos por dia</b>, de segunda a sexta. Sábado e domingo não há visita.</p>
     <label class="linha"><input type="checkbox" name="goiana" required>Confirmo que moro em Goiana-PE</label>
     <label class="linha"><input type="checkbox" name="documentos" required>Estou ciente dos documentos que preciso apresentar na visita</label>
-    ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
-      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>`}
+    <label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
+      <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
     <label class="linha"><input type="checkbox" required>Concordo com o uso dos meus dados para este agendamento. <a href="#/privacidade" target="_blank">Ler privacidade</a></label>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Agendar visita do CAF</button></form>`;
@@ -597,7 +597,7 @@ function formulario(id) {
     <fieldset id="ident">${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
     ${(cad || id === 'castracao') ? campo('cpf','CPF','required inputmode="numeric"') : ''}
     ${campo('telefone','Telefone com DDD','required type="tel"')}${id === 'castracao' ? '' : campo('email','E-mail (opcional)','type="email"')}</fieldset>
-    ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date" min="'+new Date().toISOString().slice(0,10)+'"') +
+    ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date" min="'+(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()+'"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
     ${campo('comunidade', id === 'castracao' ? 'Endereço' : 'Comunidade ou localidade','required maxlength="120"')}
     ${id === 'castracao' ? '' : campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
@@ -682,6 +682,8 @@ function paginaLegal(tipo) {
 }
 
 async function rota() {
+  const emCasa = !location.hash || location.hash === '#/' || location.hash === '#';
+  document.querySelectorAll('.mare-secao,.mapa-secao').forEach(s => s.hidden = !emCasa);
   const [, pagina, id] = location.hash.split('/');
   try {
     if (!servicos.length && pagina !== 'caf' && !['privacidade','termos','cookies'].includes(pagina)) {
@@ -811,7 +813,7 @@ onhashchange = () => { fecharModal(); window.scrollTo(0,0); rota().then(()=>wind
    document.body.appendChild(sc);
    b.textContent='✕';return;}
   const abrir=box.hidden;box.hidden=!abrir;
-  b.textContent=abrir?'✕':'🤟';};})();
+  b.textContent=abrir?'Fechar Libras':'Libras';};})();
 </script><script>
 (function(){const b=document.getElementById('menu-mobile');if(!b)return;
  b.onclick=()=>{const aberto=document.body.classList.toggle('menu-aberto');

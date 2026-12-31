@@ -1354,3 +1354,12 @@ body.painel-interno #acessibilidade-btn{display:none!important}
 .salvo-acoes button{flex:1;border:0;border-radius:999px;padding:.75rem;font-weight:900;
   cursor:pointer;background:#0369a1;color:#fff}
 .salvo-acoes .salvo-apagar{background:#fee2e2;color:#b91c1c}
+
+[hidden]{display:none!important}
+.relatorio-resumo>div,.salvo-card{color:#14263d}
+@media print{
+  body{background:#fff!important;color:#000!important}
+  table{min-width:0!important;font-size:.85rem}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr{break-inside:avoid}
+}
