@@ -84,10 +84,16 @@ function telaLogin(depois, modo) {
          </select></label>` : ''}
     </fieldset>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button id="btn">Entrar</button></form>
+    <p class="nota"><label class="linha"><input type="checkbox" id="mostrar-senha">Mostrar senha</label></p>
+    <p class="nota">Esqueceu a senha? <a href="https://wa.me/5581988940123?text=Ol%C3%A1!%20Esqueci%20a%20senha%20da%20minha%20conta%20no%20SEAPPA%20Conecta." target="_blank" rel="noopener">Fale com a SEAPPA no WhatsApp</a> para recuperar.</p>
     <p class="nota">${servidor
       ? 'É cidadão? <a href="index.html#/entrar">Acesse a área do cidadão</a>.'
       : 'É servidor da SEAPPA? <a href="admin.html">Acesse a área do servidor</a>.'}</p>`;
   const novo = $('#novo'), cadastro = $('#cadastro'), btn = $('#btn');
+  const ms = document.getElementById('mostrar-senha');
+  if (ms) ms.onchange = () => {
+    document.querySelector('[name="senha"]').type = ms.checked ? 'text' : 'password';
+  };
   const cpfSalvo = localStorage.getItem('seappa-cpf-salvo');
   if (cpfSalvo) document.querySelector('[name="cpf"]').value = cpfSalvo;
   novo.onchange = () => {

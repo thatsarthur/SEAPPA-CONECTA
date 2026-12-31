@@ -663,7 +663,21 @@ async function conta() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) return telaLogin(conta, 'cidadao');
   const n = await q(db.from('notificacoes').select('*').eq('usuario_id', session.user.id).order('id', { ascending: false }));
-  app.innerHTML = `<h1>Minhas notificações</h1><ul>${n.map(x => `<li>${data(x.criado_em)}: ${h(x.mensagem)}</li>`).join('') || '<li>Nenhuma notificação ainda.</li>'}</ul><button id="sair">Sair</button>`;
+  let pedidos = [];
+  try { pedidos = await q(db.from('solicitacoes')
+    .select('protocolo,servico_id,status,criado_em').eq('cidadao_id', session.user.id)
+    .order('criado_em', { ascending: false })); } catch (e) {}
+  if (!servicos.length) { try { servicos = await q(db.from('servicos').select('*')); } catch (e) {} }
+  app.innerHTML = `<h1>Minha conta</h1>
+  <h2>Meus pedidos</h2>
+  ${pedidos.length ? '<div class="salvos-grade">' + pedidos.map(p =>
+    `<article class="salvo-card"><b>${h(nomeDe(servicos, p.servico_id))}</b>
+     <span>Número: <b>${h(p.protocolo)}</b></span>
+     <span>Como está: <b>${h(p.status)}</b></span>
+     <small>Feito em ${data(p.criado_em)}</small></article>`).join('') + '</div>'
+    : '<p class="nota">Você ainda não fez pedidos com esta conta. Pedido feito sem entrar na conta pode ser visto em “Veja como está seu pedido”.</p>'}
+  <h2>Avisos</h2><ul>${n.map(x => `<li>${data(x.criado_em)}: ${h(x.mensagem)}</li>`).join('') || '<li>Nenhum aviso ainda.</li>'}</ul>
+  <button id="sair">Sair</button>`;
   $('#sair').onclick = async () => { await db.auth.signOut(); location.hash = '#/'; };
 }
 
