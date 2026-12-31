@@ -498,6 +498,12 @@ function emPassos(form) {
     !el.classList.contains('g-recaptcha'));
   if (itens.length < 5) return;
   form.dataset.passos = '1';
+  form.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+      const cont = form.querySelector('.passos-nav button:not([hidden])');
+      if (cont && cont.textContent.includes('Continuar')) { e.preventDefault(); cont.click(); }
+    }
+  });
   const porPasso = Math.ceil(itens.length / 3);
   const grupos = [itens.slice(0, porPasso), itens.slice(porPasso, porPasso * 2), itens.slice(porPasso * 2)];
   const indicador = document.createElement('p');
@@ -608,7 +614,11 @@ function formulario(id) {
     <label class="linha"><input type="checkbox" required>Concordo com o uso dos meus dados para este atendimento. <a href="#/privacidade" target="_blank">Ler privacidade</a></label>
     <p id="aviso" role="alert"></p>${caixaCaptcha()}<button>Enviar meu pedido</button></form>`;
   // Fieldset desativado não é validado nem enviado
-  if (s.anonimo) $('#anon').onchange = e => { $('#ident').disabled = $('#ident').hidden = e.target.checked; };
+  if (s.anonimo) $('#anon').onchange = e => {
+    $('#ident').disabled = $('#ident').hidden = e.target.checked;
+    const wa = document.querySelector('[name=whatsapp_alertas]');
+    if (wa) { wa.checked = !e.target.checked; wa.closest('label').hidden = e.target.checked; }
+  };
   emPassos($('#f'));
   aoEnviar($('#f'), async d => {
     d.servico = id; d.anonimo = !!d.anonimo; d.telefone = dig(d.telefone); d.cpf = dig(d.cpf);
