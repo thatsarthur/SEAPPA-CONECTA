@@ -11,7 +11,9 @@
 <meta property="og:url" content="https://thatsarthur.github.io/SEAPPA-CONECTA/">
 <meta property="og:image" content="https://thatsarthur.github.io/SEAPPA-CONECTA/logo-seappa-conecta.png">
 <meta name="twitter:card" content="summary">
-<title>SEAPPA Conecta</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=79">
+<title>SEAPPA Conecta</title><link rel="preconnect" href="https://sudzkruktmppsofefrlh.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=79">
 </head>
 <body>
 <div class="barra-topo">
@@ -25,7 +27,7 @@
 </div>
 <header>
   <button type="button" id="menu-mobile" aria-label="Abrir menu" aria-expanded="false">☰ <span>Menu</span></button>
-  <a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta"></a>
+  <a class="logo logo-conecta" href="index.html"><img src="logo-seappa-conecta.png" alt="SEAPPA Conecta" fetchpriority="high" decoding="async"></a>
   <nav><a href="#/">Serviços</a><a href="#/caf">Cadastro do CAF</a>
     <a href="#/consulta">Veja como está seu pedido</a><a href="admin.html">Área do servidor</a><a href="#/entrar">Entrar</a><button type="button" id="tema-btn" aria-label="Alternar tema claro e escuro">🌙</button></nav>
 </header>
@@ -55,10 +57,8 @@
   </div>
   <p class="mapa-fonte">Pontos aproximados a partir do Mapa de Atividades Produtivas da Reserva Extrativista Acaú-Goiana (ICMBio).</p>
 </section>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-(function(){
+function iniciarMapa(){
  const icones={marisco:'🐚',sururu:'🦪',caranguejo:'🦀',aratu:'🦀',ostra:'🦪',
   camarao:'🦐',guaiamum:'🦀',siri:'🦀',peixes:'🐟',madeira:'🪵',rocado:'🌱'};
  const cats=[
@@ -112,7 +112,15 @@
  document.getElementById('mapa-todos').checked=true;
  filtros.querySelectorAll('.mapa-cat').forEach(x=>x.checked=true);
  atualizar();
-})();
+}
+(function(){const sec=document.getElementById('mapa-goiana');
+ const obs=new IntersectionObserver(es=>{if(es[0].isIntersecting){obs.disconnect();
+  const css=document.createElement('link');css.rel='stylesheet';
+  css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  const sc=document.createElement('script');
+  sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  sc.onload=iniciarMapa;document.body.appendChild(sc);}},{rootMargin:'400px'});
+ obs.observe(sec);})();
 </script>
 <footer class="rodape">
   <div>
