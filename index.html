@@ -684,14 +684,18 @@ function paginaLegal(tipo) {
 async function rota() {
   const [, pagina, id] = location.hash.split('/');
   try {
-    if (!servicos.length) servicos = await q(db.from('servicos').select('*'));
+    if (!servicos.length && pagina !== 'caf' && !['privacidade','termos','cookies'].includes(pagina)) {
+      try { servicos = await q(db.from('servicos').select('*')); }
+      catch (e) { await new Promise(r => setTimeout(r, 800));
+        servicos = await q(db.from('servicos').select('*')); }
+    }
     if (pagina === 'caf') formularioCAF();
     else if (pagina === 'novo') formulario(id);
     else if (pagina === 'consulta') consulta();
     else if (pagina === 'entrar') await conta();
     else if (['privacidade','termos','cookies'].includes(pagina)) paginaLegal(pagina);
     else inicio();
-  } catch { app.innerHTML = '<p class="erro">Não foi possível carregar. Verifique a conexão e a configuração do Supabase.</p>'; }
+  } catch { app.innerHTML = '<p class="erro">Não consegui carregar agora. Toque em recarregar ou tente de novo em instantes.</p><p><button onclick="location.reload()">Recarregar</button></p>'; }
 }
 $('#modal-fechar').onclick = fecharModal;
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharModal(); });
