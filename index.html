@@ -654,10 +654,14 @@ function formulario(id) {
     }
     if (id === 'castracao') d.endereco = d.comunidade;
     if (d.colonia) { d.descricao = 'Colônia/associação: ' + d.colonia + '\n' + d.descricao; delete d.colonia; }
-    if (id === 'pesca_transporte' && new Date(d.data_transporte + 'T12:00:00') < new Date(new Date().toDateString()))
-      throw Error('Essa data já passou. Escolha um dia a partir de hoje.');
-    if (id === 'pesca_carteira_rg' && new Date(d.data_rg + 'T12:00:00') < new Date(new Date().toDateString()))
-      throw Error('Essa data já passou. Escolha um dia a partir de hoje.');
+    for (const [campoData, rotulo] of [['data_transporte','pesca_transporte'],['data_rg','pesca_carteira_rg']]) {
+      if (id !== rotulo) continue;
+      const dia = new Date(d[campoData] + 'T12:00:00');
+      if (dia < new Date(new Date().toDateString()))
+        throw Error('Essa data já passou. Escolha um dia a partir de hoje.');
+      if ([0, 6].includes(dia.getDay()))
+        throw Error('Sábado e domingo não tem atendimento. Escolha um dia de segunda a sexta.');
+    }
     if (id === 'pesca_transporte') {
       d.descricao = 'Transporte para reunião\nData: ' + d.data_transporte + ' às ' + d.hora_transporte +
         '\nDestino: ' + d.destino + '\n' + d.descricao;
