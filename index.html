@@ -610,7 +610,7 @@ function formulario(id) {
     ${s.anonimo ? '<label class="linha"><input type="checkbox" name="anonimo" id="anon">Fazer denúncia anônima</label>' : ''}
     <fieldset id="ident">${campo('nome','Nome completo','required maxlength="120" autocomplete="name"')}
     ${(cad || id === 'castracao') ? campo('cpf','CPF','required inputmode="numeric"') : ''}
-    ${campo('telefone','Telefone com DDD','required type="tel"')}${id === 'castracao' ? '' : campo('email','E-mail (opcional)','type="email"')}</fieldset>
+    ${campo('telefone','Telefone com DDD','required type="tel"')}${['castracao','pesca_carteira_rg'].includes(id) ? '' : campo('email','E-mail (opcional)','type="email"')}</fieldset>
     ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date" min="'+(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()+'"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
 
@@ -626,7 +626,7 @@ function formulario(id) {
       '<p class="nota">O freezer fica na colônia ou associação, para os pescadores que não têm freezer em casa guardarem o pescado.</p>' : ''}
     ${campo('comunidade', id === 'castracao' ? 'Endereço' : (id === 'pesca_transporte' ? 'Endereço da colônia' : 'Comunidade ou localidade'),'required maxlength="120"')}
     ${id === 'castracao' ? '' : campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
-    ${id === 'castracao' ? '' : '<label>Conte o que está acontecendo<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
+    ${['castracao','pesca_carteira_rg'].includes(id) ? '' : '<label>Conte o que está acontecendo<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
     ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
       <input type="file" id="anexos" multiple accept="image/*,.pdf,.doc,.docx"></label>`}
     <label class="linha"><input type="checkbox" name="whatsapp_alertas" checked>Quero receber avisos do meu pedido no WhatsApp</label>
@@ -661,7 +661,7 @@ function formulario(id) {
     }
     if (id === 'pesca_carteira_rg') {
       d.descricao = 'Carteira RG do pescador\nDia escolhido: ' + d.data_rg +
-        '\nDocumentos: CPF, comprovante de residência, certidão de nascimento (originais + cópia no dia)\n' + d.descricao;
+        '\nDocumentos: CPF, comprovante de residência, certidão de nascimento (originais + cópia no dia)';
       delete d.data_rg;
     }
     const anexos = await enviarAnexos();
