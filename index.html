@@ -616,10 +616,10 @@ function formulario(id) {
 
     ${id === 'pesca_apoio_colonias' ? campo('colonia','Nome da colônia ou associação','required maxlength="160"') : ''}
     ${id === 'pesca_transporte' ? campo('colonia','Nome da colônia ou associação','required maxlength="160"') +
-      campo('data_transporte','Data da reunião','required type="date"') +
+      campo('data_transporte','Data da reunião','required type="date" min="'+(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()+'" ') +
       campo('hora_transporte','Horário de saída','required type="time"') +
       campo('destino','Para onde vai a reunião?','required maxlength="200"') : ''}
-    ${id === 'pesca_carteira_rg' ? campo('data_rg','Dia que quer fazer a carteira','required type="date"') +
+    ${id === 'pesca_carteira_rg' ? campo('data_rg','Dia que quer fazer a carteira','required type="date" min="'+(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()+'" ') +
       '<p class="nota"><b>Documentos que precisa:</b> CPF, comprovante de residência e certidão de nascimento. ' +
       'Você pode subir foto deles aqui embaixo, mas <b>no dia precisa levar os originais e uma cópia de cada</b>.</p>' : ''}
     ${id === 'pesca_freezer' ? campo('colonia','Nome da colônia ou associação','required maxlength="160"') +
@@ -654,6 +654,10 @@ function formulario(id) {
     }
     if (id === 'castracao') d.endereco = d.comunidade;
     if (d.colonia) { d.descricao = 'Colônia/associação: ' + d.colonia + '\n' + d.descricao; delete d.colonia; }
+    if (id === 'pesca_transporte' && new Date(d.data_transporte + 'T12:00:00') < new Date(new Date().toDateString()))
+      throw Error('Essa data já passou. Escolha um dia a partir de hoje.');
+    if (id === 'pesca_carteira_rg' && new Date(d.data_rg + 'T12:00:00') < new Date(new Date().toDateString()))
+      throw Error('Essa data já passou. Escolha um dia a partir de hoje.');
     if (id === 'pesca_transporte') {
       d.descricao = 'Transporte para reunião\nData: ' + d.data_transporte + ' às ' + d.hora_transporte +
         '\nDestino: ' + d.destino + '\n' + d.descricao;
