@@ -699,7 +699,8 @@ function consulta() {
 async function conta() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) return telaLogin(conta, 'cidadao');
-  const n = await q(db.from('notificacoes').select('*').eq('usuario_id', session.user.id).order('id', { ascending: false }));
+  let n = [];
+  try { n = await q(db.from('notificacoes').select('*').eq('usuario_id', session.user.id).order('id', { ascending: false })); } catch (e) {}
   let pedidos = [];
   try { pedidos = await q(db.from('solicitacoes')
     .select('protocolo,servico_id,status,criado_em').eq('cidadao_id', session.user.id)
