@@ -611,7 +611,18 @@ function formulario(id) {
     ${campo('telefone','Telefone com DDD','required type="tel"')}${id === 'castracao' ? '' : campo('email','E-mail (opcional)','type="email"')}</fieldset>
     ${id === 'castracao' ? campo('data_castracao','Data da castração (quarta ou quinta)','required type="date" min="'+(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()+'"') +
       '<p class="nota">As castrações acontecem somente às <b>quartas e quintas</b>, com limite de <b>10 animais por dia</b>.</p>' : ''}
-    ${campo('comunidade', id === 'castracao' ? 'Endereço' : 'Comunidade ou localidade','required maxlength="120"')}
+
+    ${id === 'pesca_apoio_colonias' ? campo('colonia','Nome da colônia ou associação','required maxlength="160"') : ''}
+    ${id === 'pesca_transporte' ? campo('colonia','Nome da colônia ou associação','required maxlength="160"') +
+      campo('data_transporte','Data da reunião','required type="date"') +
+      campo('hora_transporte','Horário de saída','required type="time"') +
+      campo('destino','Para onde vai a reunião?','required maxlength="200"') : ''}
+    ${id === 'pesca_carteira_rg' ? campo('data_rg','Dia que quer fazer a carteira','required type="date"') +
+      '<p class="nota"><b>Documentos que precisa:</b> CPF, comprovante de residência e certidão de nascimento. ' +
+      'Você pode subir foto deles aqui embaixo, mas <b>no dia precisa levar os originais e uma cópia de cada</b>.</p>' : ''}
+    ${id === 'pesca_freezer' ? campo('colonia','Nome da colônia ou associação','required maxlength="160"') +
+      '<p class="nota">O freezer fica na colônia ou associação, para os pescadores que não têm freezer em casa guardarem o pescado.</p>' : ''}
+    ${campo('comunidade', id === 'castracao' ? 'Endereço' : (id === 'pesca_transporte' ? 'Endereço da colônia' : 'Comunidade ou localidade'),'required maxlength="120"')}
     ${id === 'castracao' ? '' : campo('endereco', s.setor_id === 'animal' ? 'Onde aconteceu? Diga um ponto de referência' : 'Seu endereço','required maxlength="300"')}
     ${id === 'castracao' ? '' : '<label>Conte o que está acontecendo<textarea name="descricao" rows="6" required minlength="10" maxlength="4000"></textarea></label>'}
     ${id === 'castracao' ? '' : `<label>Anexar foto ou documento (opcional, até 3 arquivos de 5 MB)
@@ -640,6 +651,17 @@ function formulario(id) {
       delete d.data_castracao;
     }
     if (id === 'castracao') d.endereco = d.comunidade;
+    if (d.colonia) { d.descricao = 'Colônia/associação: ' + d.colonia + '\n' + d.descricao; delete d.colonia; }
+    if (id === 'pesca_transporte') {
+      d.descricao = 'Transporte para reunião\nData: ' + d.data_transporte + ' às ' + d.hora_transporte +
+        '\nDestino: ' + d.destino + '\n' + d.descricao;
+      delete d.data_transporte; delete d.hora_transporte; delete d.destino;
+    }
+    if (id === 'pesca_carteira_rg') {
+      d.descricao = 'Carteira RG do pescador\nDia escolhido: ' + d.data_rg +
+        '\nDocumentos: CPF, comprovante de residência, certidão de nascimento (originais + cópia no dia)\n' + d.descricao;
+      delete d.data_rg;
+    }
     const anexos = await enviarAnexos();
     if (anexos.length) d.descricao += '\nAnexos: ' + anexos.join(' | ');
     d.descricao += '\nAlertas WhatsApp: ' + (d.whatsapp_alertas ? 'sim' : 'não');
