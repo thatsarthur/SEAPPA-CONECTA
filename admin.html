@@ -37,6 +37,61 @@ async function carregar() {
   painel();
 }
 
+
+function dataDoPedido(s) {
+  const d = s.descricao || '';
+  const m = d.match(/(?:Data da visita|Data da castração|Dia escolhido):\s*(\d{4}-\d{2}-\d{2})/)
+    || d.match(/Transporte para reunião\s*\nData:\s*(\d{4}-\d{2}-\d{2})(?:\s*às\s*(\d{2}:\d{2}))?/);
+  return m ? { data: m[1], hora: m[2] || '' } : null;
+}
+async function secaoAgenda(el) {
+  const hoje = new Date(); const hojeStr = hoje.getFullYear() + '-' + String(hoje.getMonth()+1).padStart(2,'0') + '-' + String(hoje.getDate()).padStart(2,'0');
+  const automaticos = lista.map(s => ({ s, q: dataDoPedido(s) }))
+    .filter(x => x.q && x.q.data >= hojeStr && !['Concluída','Indeferida'].includes(x.s.status))
+    .sort((a,b) => (a.q.data + a.q.hora).localeCompare(b.q.data + b.q.hora));
+  let manuais = [], erroBanco = false;
+  try { manuais = await q(db.from('agenda_servidor').select('*').order('criado_em', { ascending: false })); }
+  catch (e) { erroBanco = true; }
+  const compromissos = manuais.filter(x => x.tipo === 'compromisso')
+    .sort((a,b) => ((a.data||'') + (a.hora||'')).localeCompare((b.data||'') + (b.hora||'')));
+  const anotacoes = manuais.filter(x => x.tipo === 'anotacao');
+  const fmt = d => d ? d.split('-').reverse().join('/') : '';
+  el.innerHTML = `<h2>📅 Minha agenda</h2>
+  <h3>Visitas e reuniões dos pedidos</h3>
+  ${automaticos.length ? '<div class="salvos-grade">' + automaticos.map(x =>
+    `<article class="salvo-card"><b>${fmt(x.q.data)}${x.q.hora ? ' às ' + x.q.hora : ''}</b>
+     <span>${h(nomeDe(servicos, x.s.servico_id))}</span>
+     <span>${h(x.s.nome || '')} · ${h(x.s.comunidade || '')}</span>
+     <small>${h(x.s.protocolo)} · ${h(x.s.status)}</small></article>`).join('') + '</div>'
+    : '<p class="nota">Nenhuma visita ou reunião marcada nos pedidos da sua área.</p>'}
+  <h3>Meus compromissos</h3>
+  ${erroBanco ? '<p class="nota">Agenda ainda não ativada no banco. Rode o arquivo agenda-servidor.sql no Supabase.</p>' :
+    (compromissos.length ? '<div class="salvos-grade">' + compromissos.map(c =>
+      `<article class="salvo-card"><b>${fmt(c.data)}${c.hora ? ' às ' + String(c.hora).slice(0,5) : ''}</b>
+       <span>${h(c.titulo)}</span>${c.local ? `<span>📍 ${h(c.local)}</span>` : ''}
+       <button type="button" class="link" data-agenda-apagar="${c.id}">Apagar</button></article>`).join('') + '</div>'
+      : '<p class="nota">Nenhum compromisso anotado.</p>') +
+    `<form id="form-compromisso">${campo('titulo','Compromisso (ex.: reunião na colônia)','required maxlength="160"')}
+     ${campo('data','Data','required type="date"')}${campo('hora','Hora','type="time"')}
+     ${campo('local','Local (opcional)','maxlength="200"')}<button>Adicionar à agenda</button></form>
+     <h3>📝 Minhas anotações</h3>
+     ${anotacoes.length ? anotacoes.map(n =>
+       `<article class="salvo-card"><b>${h(n.titulo)}</b><p class="texto">${h(n.texto || '')}</p>
+        <small>${data(n.criado_em)}</small>
+        <button type="button" class="link" data-agenda-apagar="${n.id}">Apagar</button></article>`).join('')
+       : '<p class="nota">Nenhuma anotação ainda.</p>'}
+     <form id="form-anotacao">${campo('titulo','Título da anotação','required maxlength="160"')}
+     <label>Anotação<textarea name="texto" rows="4" maxlength="4000"></textarea></label>
+     <button>Salvar anotação</button></form>`}`;
+  el.querySelectorAll('[data-agenda-apagar]').forEach(b => b.onclick = async () => {
+    await db.from('agenda_servidor').delete().eq('id', b.dataset.agendaApagar); secaoAgenda(el);
+  });
+  const fc = document.getElementById('form-compromisso');
+  if (fc) aoEnviar(fc, async d => { await q(db.from('agenda_servidor').insert({ tipo:'compromisso', titulo:d.titulo, data:d.data, hora:d.hora || null, local:d.local || null })); secaoAgenda(el); });
+  const fa = document.getElementById('form-anotacao');
+  if (fa) aoEnviar(fa, async d => { await q(db.from('agenda_servidor').insert({ tipo:'anotacao', titulo:d.titulo, texto:d.texto || '' })); secaoAgenda(el); });
+}
+
 async function painel() {
   const f = filtro;
   const v = lista.filter(s => (!f.setor || s.setor_id === f.setor) && (!f.servico || s.servico_id === f.servico)
@@ -44,7 +99,7 @@ async function painel() {
     && (!f.de || new Date(s.criado_em) >= new Date(f.de + 'T00:00')) && (!f.ate || new Date(s.criado_em) <= new Date(f.ate + 'T23:59:59')));
   const pendentes = eu.papel === 'admin'
     ? await q(db.from('perfis').select('*').eq('acesso_status', 'pendente').order('nome')) : [];
-  app.innerHTML = `<section class="relatorio-chamada"><h2>📊 Relatórios</h2>
+  app.innerHTML = `<section id="agenda-servidor"></section><section class="relatorio-chamada"><h2>📊 Relatórios</h2>
     <p>Gere o relatório da sua área por semana, mês ou período escolhido.</p>
     <button type="button" id="abrir-relatorio">Gerar relatório</button></section>
   ${pendentes.length ? `<section><h2>Cadastros de servidores aguardando aprovação (${pendentes.length})</h2>
@@ -75,6 +130,7 @@ async function painel() {
     carregar();
   });
   document.getElementById('abrir-relatorio').onclick = () => relatorio();
+  secaoAgenda(document.getElementById('agenda-servidor'));
   $('#filtros').onsubmit = e => e.preventDefault();
   $('#filtros').onchange = e => { filtro = Object.fromEntries(new FormData(e.currentTarget)); painel(); };
   app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => detalhe(b.dataset.id).catch(x => alert(x.message)));
