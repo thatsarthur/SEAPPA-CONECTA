@@ -415,7 +415,9 @@ async function detalhe(id) {
     <label>Responsável<select name="responsavel_id">${opcoes(equipe.map(p => [p.id, p.nome]), s.responsavel_id, 'Sem responsável')}</select></label>
     <label>Registro<textarea name="texto" rows="3" maxlength="4000"></textarea></label>
     <label>Tipo do registro<select name="tipo"><option value="observacao">Observação interna</option><option value="providencia">Providência (visível ao cidadão)</option></select></label>
-    <p id="aviso" role="alert"></p><button>Salvar</button></form>` : ''}
+    <p id="aviso" role="alert"></p><button>Salvar</button></form>
+  <section style="margin-top:28px"><button type="button" id="excluir-solicitacao"
+    style="background:#c62828;color:#fff;width:100%;min-height:56px">🗑️ Excluir esta solicitação</button></section>` : ''}
   <h2>Histórico</h2>
   <ol class="linha-tempo">${hist.map(x => `<li><b>${data(x.criado_em)}</b> — ${h(nomeDe(equipe, x.autor_id) || 'Sistema/cidadão')}
     <span class="pill-mini">${x.publico ? 'público' : 'interno'}</span><br>${h(x.texto)}</li>`).join('') || '<li>Sem registros ainda.</li>'}</ol>`;
@@ -439,6 +441,16 @@ async function detalhe(id) {
       window.open(assinado.signedUrl, '_blank');
     });
   }
+  const btnExcluir = document.getElementById('excluir-solicitacao');
+  if (btnExcluir) btnExcluir.onclick = async () => {
+    if (!confirm('Excluir a solicitação ' + s.protocolo + ' de vez? Não tem como recuperar.')) return;
+    if (!confirm('Tem certeza mesmo? O histórico dela vai junto.')) return;
+    const { error: e1 } = await db.from('historico').delete().eq('solicitacao_id', id);
+    const { error: e2 } = await db.from('solicitacoes').delete().eq('id', id);
+    if (e1 || e2) return alert('Não consegui excluir. Rode o arquivo excluir-solicitacao.sql no Supabase. ' + ((e1 || e2).message || ''));
+    alert('Solicitação excluída.');
+    carregar();
+  };
   if (edita) aoEnviar($('#f'), async d => {
     await q(db.from('solicitacoes').update({ status: d.status, responsavel_id: d.responsavel_id || null }).eq('id', id).select().single());
     if (d.texto.trim()) await q(db.from('historico').insert({ solicitacao_id: id, tipo: d.tipo, texto: d.texto.trim(), publico: d.tipo === 'providencia' }));
