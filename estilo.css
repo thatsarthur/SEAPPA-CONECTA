@@ -1363,3 +1363,10 @@ body.painel-interno #acessibilidade-btn{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr{break-inside:avoid}
 }
+
+/* Agenda do servidor: PC com dias maiores */
+@media (min-width: 900px) {
+  .agenda-semana { gap: 10px !important; }
+  .agenda-semana button { min-height: 96px !important; font-size: 17px; }
+  .agenda-semana button b { font-size: 28px !important; }
+}

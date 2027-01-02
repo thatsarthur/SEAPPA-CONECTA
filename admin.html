@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://vlibras.gov.br https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://sudzkruktmppsofefrlh.supabase.co wss://sudzkruktmppsofefrlh.supabase.co https://marine-api.open-meteo.com https://vlibras.gov.br; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=80">
+<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=81">
 </head>
 <body class="painel-interno">
 <div style="padding:10px 18px"><a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a></div>
@@ -70,7 +70,7 @@ async function secaoAgenda(el) {
     <button type="button" id="sem-ant">← Semana</button>
     <b>${fmt(iso(dias[0]))} a ${fmt(iso(dias[6]))}</b>
     <button type="button" id="sem-prox">Semana →</button></div>
-  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0">
+  <div class="agenda-semana" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0">
   ${dias.map(d => { const ds = iso(d); const dd = doDia(ds);
     const icones = [...new Set(dd.pedidos.map(x => ICONE_SERVICO[x.s.servico_id] || '📌'))].join('')
       + (dd.itens.length ? '📝' : '');
