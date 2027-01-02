@@ -44,52 +44,79 @@ function dataDoPedido(s) {
     || d.match(/Transporte para reunião\s*\nData:\s*(\d{4}-\d{2}-\d{2})(?:\s*às\s*(\d{2}:\d{2}))?/);
   return m ? { data: m[1], hora: m[2] || '' } : null;
 }
+const ICONE_SERVICO = { caf:'🌱', castracao:'🐾', pesca_transporte:'🚌', pesca_carteira_rg:'🪪' };
+let agendaSemana = 0, agendaDia = null;
 async function secaoAgenda(el) {
-  const hoje = new Date(); const hojeStr = hoje.getFullYear() + '-' + String(hoje.getMonth()+1).padStart(2,'0') + '-' + String(hoje.getDate()).padStart(2,'0');
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const hoje = new Date(); const hojeStr = iso(hoje);
+  if (!agendaDia) agendaDia = hojeStr;
+  const segunda = new Date(hoje); segunda.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7) + agendaSemana * 7);
+  const dias = Array.from({length:7}, (_,i) => { const d = new Date(segunda); d.setDate(segunda.getDate()+i); return d; });
   const automaticos = lista.map(s => ({ s, q: dataDoPedido(s) }))
-    .filter(x => x.q && x.q.data >= hojeStr && !['Concluída','Indeferida'].includes(x.s.status))
-    .sort((a,b) => (a.q.data + a.q.hora).localeCompare(b.q.data + b.q.hora));
+    .filter(x => x.q && !['Concluída','Indeferida'].includes(x.s.status));
   let manuais = [], erroBanco = false;
   try { manuais = await q(db.from('agenda_servidor').select('*').order('criado_em', { ascending: false })); }
   catch (e) { erroBanco = true; }
-  const compromissos = manuais.filter(x => x.tipo === 'compromisso')
-    .sort((a,b) => ((a.data||'') + (a.hora||'')).localeCompare((b.data||'') + (b.hora||'')));
-  const anotacoes = manuais.filter(x => x.tipo === 'anotacao');
+  const doDia = dstr => ({
+    pedidos: automaticos.filter(x => x.q.data === dstr),
+    itens: manuais.filter(x => x.data === dstr)
+  });
+  const sel = doDia(agendaDia);
   const fmt = d => d ? d.split('-').reverse().join('/') : '';
+  const nomeDia = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const dSel = new Date(agendaDia + 'T12:00:00');
   el.innerHTML = `<h2>📅 Minha agenda</h2>
-  <h3>Visitas e reuniões dos pedidos</h3>
-  ${automaticos.length ? '<div class="salvos-grade">' + automaticos.map(x =>
-    `<article class="salvo-card"><b>${fmt(x.q.data)}${x.q.hora ? ' às ' + x.q.hora : ''}</b>
-     <span>${h(nomeDe(servicos, x.s.servico_id))}</span>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <button type="button" id="sem-ant">← Semana</button>
+    <b>${fmt(iso(dias[0]))} a ${fmt(iso(dias[6]))}</b>
+    <button type="button" id="sem-prox">Semana →</button></div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0">
+  ${dias.map(d => { const ds = iso(d); const dd = doDia(ds);
+    const icones = [...new Set(dd.pedidos.map(x => ICONE_SERVICO[x.s.servico_id] || '📌'))].join('')
+      + (dd.itens.length ? '📝' : '');
+    return `<button type="button" data-dia="${ds}" style="min-height:64px;border-radius:12px;
+      ${ds === agendaDia ? 'background:#174ea6;color:#fff;' : ''}${ds === hojeStr ? 'outline:3px solid #ffd21f;' : ''}">
+      <small>${['D','S','T','Q','Q','S','S'][d.getDay()]}</small><br><b style="font-size:20px">${d.getDate()}</b>
+      <br><small>${icones || '&nbsp;'}</small></button>`; }).join('')}
+  </div>
+  <h3>${nomeDia[dSel.getDay()]}, ${fmt(agendaDia)}${agendaDia === hojeStr ? ' (hoje)' : ''}</h3>
+  ${sel.pedidos.length ? sel.pedidos.map(x => {
+    const notas = manuais.filter(n => n.tipo === 'anotacao' && (n.titulo || '').startsWith(x.s.protocolo));
+    return `<article class="salvo-card"><b>${ICONE_SERVICO[x.s.servico_id] || '📌'} ${h(nomeDe(servicos, x.s.servico_id))}${x.q.hora ? ' às ' + x.q.hora : ''}</b>
      <span>${h(x.s.nome || '')} · ${h(x.s.comunidade || '')}</span>
-     <small>${h(x.s.protocolo)} · ${h(x.s.status)}</small></article>`).join('') + '</div>'
-    : '<p class="nota">Nenhuma visita ou reunião marcada nos pedidos da sua área.</p>'}
-  <h3>Meus compromissos</h3>
+     <small>${h(x.s.protocolo)} · ${h(x.s.status)}</small>
+     ${notas.map(n => `<p class="texto">📝 ${h(n.texto || '')}
+       <button type="button" class="link" data-agenda-apagar="${n.id}">apagar</button></p>`).join('')}
+     <form class="form-nota-pedido" data-protocolo="${h(x.s.protocolo)}">
+       <label>Anotar neste pedido<textarea name="texto" rows="2" required maxlength="2000" placeholder="Ex.: ligar antes de sair, levar documento..."></textarea></label>
+       <button>Salvar anotação</button></form></article>`; }).join('')
+    : '<p class="nota">Nenhum pedido marcado neste dia.</p>'}
+  ${sel.itens.filter(i => i.tipo === 'compromisso').map(c =>
+    `<article class="salvo-card"><b>📝 ${h(c.titulo)}${c.hora ? ' às ' + String(c.hora).slice(0,5) : ''}</b>
+     ${c.local ? `<span>📍 ${h(c.local)}</span>` : ''}${c.texto ? `<p class="texto">${h(c.texto)}</p>` : ''}
+     <button type="button" class="link" data-agenda-apagar="${c.id}">Apagar</button></article>`).join('')}
   ${erroBanco ? '<p class="nota">Agenda ainda não ativada no banco. Rode o arquivo agenda-servidor.sql no Supabase.</p>' :
-    (compromissos.length ? '<div class="salvos-grade">' + compromissos.map(c =>
-      `<article class="salvo-card"><b>${fmt(c.data)}${c.hora ? ' às ' + String(c.hora).slice(0,5) : ''}</b>
-       <span>${h(c.titulo)}</span>${c.local ? `<span>📍 ${h(c.local)}</span>` : ''}
-       <button type="button" class="link" data-agenda-apagar="${c.id}">Apagar</button></article>`).join('') + '</div>'
-      : '<p class="nota">Nenhum compromisso anotado.</p>') +
-    `<form id="form-compromisso">${campo('titulo','Compromisso (ex.: reunião na colônia)','required maxlength="160"')}
-     ${campo('data','Data','required type="date"')}${campo('hora','Hora','type="time"')}
-     ${campo('local','Local (opcional)','maxlength="200"')}<button>Adicionar à agenda</button></form>
-     <h3>📝 Minhas anotações</h3>
-     ${anotacoes.length ? anotacoes.map(n =>
-       `<article class="salvo-card"><b>${h(n.titulo)}</b><p class="texto">${h(n.texto || '')}</p>
-        <small>${data(n.criado_em)}</small>
-        <button type="button" class="link" data-agenda-apagar="${n.id}">Apagar</button></article>`).join('')
-       : '<p class="nota">Nenhuma anotação ainda.</p>'}
-     <form id="form-anotacao">${campo('titulo','Título da anotação','required maxlength="160"')}
-     <label>Anotação<textarea name="texto" rows="4" maxlength="4000"></textarea></label>
-     <button>Salvar anotação</button></form>`}`;
+    `<form id="form-compromisso"><h3>Adicionar neste dia</h3>
+     ${campo('titulo','Compromisso ou anotação (ex.: reunião na colônia)','required maxlength="160"')}
+     ${campo('hora','Hora (opcional)','type="time"')}
+     ${campo('local','Local (opcional)','maxlength="200"')}
+     <label>Detalhes<textarea name="texto" rows="2" maxlength="2000"></textarea></label>
+     <button>Adicionar ao dia ${fmt(agendaDia)}</button></form>`}`;
+  document.getElementById('sem-ant').onclick = () => { agendaSemana--; secaoAgenda(el); };
+  document.getElementById('sem-prox').onclick = () => { agendaSemana++; secaoAgenda(el); };
+  el.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { agendaDia = b.dataset.dia; secaoAgenda(el); });
   el.querySelectorAll('[data-agenda-apagar]').forEach(b => b.onclick = async () => {
     await db.from('agenda_servidor').delete().eq('id', b.dataset.agendaApagar); secaoAgenda(el);
   });
+  el.querySelectorAll('.form-nota-pedido').forEach(f => aoEnviar(f, async d => {
+    await q(db.from('agenda_servidor').insert({ tipo:'anotacao', titulo: f.dataset.protocolo, data: agendaDia, texto: d.texto }));
+    secaoAgenda(el);
+  }));
   const fc = document.getElementById('form-compromisso');
-  if (fc) aoEnviar(fc, async d => { await q(db.from('agenda_servidor').insert({ tipo:'compromisso', titulo:d.titulo, data:d.data, hora:d.hora || null, local:d.local || null })); secaoAgenda(el); });
-  const fa = document.getElementById('form-anotacao');
-  if (fa) aoEnviar(fa, async d => { await q(db.from('agenda_servidor').insert({ tipo:'anotacao', titulo:d.titulo, texto:d.texto || '' })); secaoAgenda(el); });
+  if (fc) aoEnviar(fc, async d => {
+    await q(db.from('agenda_servidor').insert({ tipo:'compromisso', titulo:d.titulo, data:agendaDia, hora:d.hora || null, local:d.local || null, texto:d.texto || '' }));
+    secaoAgenda(el);
+  });
 }
 
 async function painel() {
