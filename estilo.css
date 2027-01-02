@@ -1376,3 +1376,39 @@ body.painel-interno #acessibilidade-btn{display:none!important}
 #agenda-servidor .salvo-card { margin-bottom: 14px; }
 #btn-add-dia { margin: 16px 0 8px; }
 .relatorio-chamada { margin-top: 28px; }
+
+/* ===== UX e animação (2027-01-02) ===== */
+/* Entrada suave das telas */
+#app { animation: tela-entra .35s cubic-bezier(.22,.9,.32,1) both; }
+@keyframes tela-entra { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+/* Stagger: cartões entram em cascata */
+.atalhos > *, .grade-acessados > *, .salvos-grade > *, .categorias-grade > * {
+  animation: cartao-entra .45s cubic-bezier(.22,.9,.32,1) both; }
+.atalhos > *:nth-child(2), .grade-acessados > *:nth-child(2), .salvos-grade > *:nth-child(2) { animation-delay:.06s; }
+.atalhos > *:nth-child(3), .grade-acessados > *:nth-child(3), .salvos-grade > *:nth-child(3) { animation-delay:.12s; }
+.atalhos > *:nth-child(4), .grade-acessados > *:nth-child(4), .salvos-grade > *:nth-child(4) { animation-delay:.18s; }
+.atalhos > *:nth-child(5), .grade-acessados > *:nth-child(5), .salvos-grade > *:nth-child(5) { animation-delay:.24s; }
+.atalhos > *:nth-child(6), .grade-acessados > *:nth-child(6), .salvos-grade > *:nth-child(6) { animation-delay:.30s; }
+@keyframes cartao-entra { from { opacity:0; transform: translateY(18px) scale(.97); } to { opacity:1; transform:none; } }
+/* Comprimir e esticar + elástico no toque; origem do toque (ondinha) */
+button, .atalhos a, .card-acessado { position:relative; overflow:hidden;
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+button:active, .atalhos a:active, .card-acessado:active { transform: scale(.96,.93); }
+.ondinha { position:absolute; border-radius:50%; pointer-events:none;
+  background: rgba(255,255,255,.45); transform: translate(-50%,-50%) scale(0);
+  animation: ondinha .55s ease-out forwards; }
+@keyframes ondinha { to { transform: translate(-50%,-50%) scale(1); opacity:0; } }
+/* Modal: continuidade (sobe do fundo) */
+.modal-caixa, #modal .modal-conteudo { animation: modal-sobe .32s cubic-bezier(.22,.9,.32,1) both; }
+@keyframes modal-sobe { from { opacity:0; transform: translateY(36px) scale(.98); } to { opacity:1; transform:none; } }
+/* Von Restorff: CAF e RG se destacam */
+.atalhos a[href="#/caf"], .atalhos a[href="#/novo/pesca_carteira_rg"] {
+  outline: 3px solid #ffd21f; outline-offset: -3px; }
+/* Pico e fim: comemoração do pedido recebido */
+.codigo { animation: pico .6s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes pico { 0% { transform: scale(.7); opacity:0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity:1; } }
+/* Doherty: botão ocupado mostra que está trabalhando */
+button[disabled] { opacity:.65; }
+@media (prefers-reduced-motion: reduce) {
+  #app, .atalhos > *, .grade-acessados > *, .salvos-grade > *, .codigo { animation: none !important; }
+}

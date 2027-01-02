@@ -168,3 +168,18 @@ function telaLogin(depois, modo) {
     depois();
   });
 }
+
+// Origem do toque: ondinha onde o dedo encosta
+document.addEventListener('pointerdown', e => {
+  const alvo = e.target.closest('button, .atalhos a, .card-acessado');
+  if (!alvo) return;
+  const r = alvo.getBoundingClientRect();
+  const o = document.createElement('span');
+  o.className = 'ondinha';
+  const tam = Math.max(r.width, r.height) * 2;
+  o.style.width = o.style.height = tam + 'px';
+  o.style.left = (e.clientX - r.left) + 'px';
+  o.style.top = (e.clientY - r.top) + 'px';
+  alvo.appendChild(o);
+  setTimeout(() => o.remove(), 600);
+});
