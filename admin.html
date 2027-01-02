@@ -51,7 +51,7 @@ async function secaoAgenda(el) {
   const hoje = new Date(); const hojeStr = iso(hoje);
   if (!agendaDia) agendaDia = hojeStr;
   const segunda = new Date(hoje); segunda.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7) + agendaSemana * 7);
-  const dias = Array.from({length:7}, (_,i) => { const d = new Date(segunda); d.setDate(segunda.getDate()+i); return d; });
+  const dias = Array.from({length:21}, (_,i) => { const d = new Date(segunda); d.setDate(segunda.getDate()-7+i); return d; });
   const automaticos = lista.map(s => ({ s, q: dataDoPedido(s) }))
     .filter(x => x.q && !['Concluída','Indeferida'].includes(x.s.status));
   let manuais = [], erroBanco = false;
@@ -68,7 +68,7 @@ async function secaoAgenda(el) {
   el.innerHTML = `<h2>📅 Minha agenda</h2>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
     <button type="button" id="sem-ant">←</button>
-    <b>${iso(dias[0]).slice(8,10)}/${iso(dias[0]).slice(5,7)} a ${iso(dias[6]).slice(8,10)}/${iso(dias[6]).slice(5,7)}</b>
+    <b>${iso(dias[7]).slice(8,10)}/${iso(dias[7]).slice(5,7)} a ${iso(dias[13]).slice(8,10)}/${iso(dias[13]).slice(5,7)}</b>
     <button type="button" id="sem-prox">→</button></div>
   <div class="agenda-semana" id="agenda-tira" style="display:flex;overflow-x:auto;gap:8px;margin:14px 0;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch">
   ${dias.map(d => { const ds = iso(d); const dd = doDia(ds);
