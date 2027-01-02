@@ -1370,3 +1370,9 @@ body.painel-interno #acessibilidade-btn{display:none!important}
   .agenda-semana button { min-height: 96px !important; font-size: 17px; }
   .agenda-semana button b { font-size: 28px !important; }
 }
+
+/* Agenda: respiro entre blocos no celular */
+#agenda-servidor { margin-bottom: 28px; }
+#agenda-servidor .salvo-card { margin-bottom: 14px; }
+#btn-add-dia { margin: 16px 0 8px; }
+.relatorio-chamada { margin-top: 28px; }

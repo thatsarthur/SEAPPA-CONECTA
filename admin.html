@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://vlibras.gov.br https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://sudzkruktmppsofefrlh.supabase.co wss://sudzkruktmppsofefrlh.supabase.co https://marine-api.open-meteo.com https://vlibras.gov.br; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=81">
+<title>SEAPPA Conecta: Painel</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="estilo.css?v=82">
 </head>
 <body class="painel-interno">
 <div style="padding:10px 18px"><a href="index.html" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← Voltar ao portal</a></div>
@@ -67,14 +67,14 @@ async function secaoAgenda(el) {
   const dSel = new Date(agendaDia + 'T12:00:00');
   el.innerHTML = `<h2>📅 Minha agenda</h2>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <button type="button" id="sem-ant">← Semana</button>
-    <b>${fmt(iso(dias[0]))} a ${fmt(iso(dias[6]))}</b>
-    <button type="button" id="sem-prox">Semana →</button></div>
-  <div class="agenda-semana" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0">
+    <button type="button" id="sem-ant">←</button>
+    <b>${iso(dias[0]).slice(8,10)}/${iso(dias[0]).slice(5,7)} a ${iso(dias[6]).slice(8,10)}/${iso(dias[6]).slice(5,7)}</b>
+    <button type="button" id="sem-prox">→</button></div>
+  <div class="agenda-semana" id="agenda-tira" style="display:flex;overflow-x:auto;gap:8px;margin:14px 0;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch">
   ${dias.map(d => { const ds = iso(d); const dd = doDia(ds);
     const icones = [...new Set(dd.pedidos.map(x => ICONE_SERVICO[x.s.servico_id] || '📌'))].join('')
       + (dd.itens.length ? '📝' : '');
-    return `<button type="button" data-dia="${ds}" style="min-height:64px;border-radius:12px;
+    return `<button type="button" data-dia="${ds}" style="flex:0 0 64px;min-height:76px;border-radius:14px;scroll-snap-align:center;
       ${ds === agendaDia ? 'background:#174ea6;color:#fff;' : ''}${ds === hojeStr ? 'outline:3px solid #ffd21f;' : ''}">
       <small>${['D','S','T','Q','Q','S','S'][d.getDay()]}</small><br><b style="font-size:20px">${d.getDate()}</b>
       <br><small>${icones || '&nbsp;'}</small></button>`; }).join('')}
@@ -103,6 +103,9 @@ async function secaoAgenda(el) {
      ${campo('local','Local (opcional)','maxlength="200"')}
      <label>Detalhes<textarea name="texto" rows="2" maxlength="2000"></textarea></label>
      <button>Adicionar ao dia ${fmt(agendaDia)}</button></form>`}`;
+  const tira = document.getElementById('agenda-tira');
+  const selBtn = tira && tira.querySelector('[data-dia="' + agendaDia + '"]');
+  if (selBtn) selBtn.scrollIntoView({ inline:'center', block:'nearest' });
   document.getElementById('sem-ant').onclick = () => { agendaSemana--; secaoAgenda(el); };
   document.getElementById('sem-prox').onclick = () => { agendaSemana++; secaoAgenda(el); };
   el.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { agendaDia = b.dataset.dia; secaoAgenda(el); });
