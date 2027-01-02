@@ -96,7 +96,8 @@ async function secaoAgenda(el) {
      ${c.local ? `<span>📍 ${h(c.local)}</span>` : ''}${c.texto ? `<p class="texto">${h(c.texto)}</p>` : ''}
      <button type="button" class="link" data-agenda-apagar="${c.id}">Apagar</button></article>`).join('')}
   ${erroBanco ? '<p class="nota">Agenda ainda não ativada no banco. Rode o arquivo agenda-servidor.sql no Supabase.</p>' :
-    `<form id="form-compromisso"><h3>Adicionar neste dia</h3>
+    `<button type="button" id="btn-add-dia" style="width:100%;min-height:56px;font-size:18px">➕ Adicionar compromisso neste dia</button>
+     <form id="form-compromisso" hidden><h3>Adicionar neste dia</h3>
      ${campo('titulo','Compromisso ou anotação (ex.: reunião na colônia)','required maxlength="160"')}
      ${campo('hora','Hora (opcional)','type="time"')}
      ${campo('local','Local (opcional)','maxlength="200"')}
@@ -112,6 +113,13 @@ async function secaoAgenda(el) {
     await q(db.from('agenda_servidor').insert({ tipo:'anotacao', titulo: f.dataset.protocolo, data: agendaDia, texto: d.texto }));
     secaoAgenda(el);
   }));
+  const btnAdd = document.getElementById('btn-add-dia');
+  if (btnAdd) btnAdd.onclick = () => {
+    const f = document.getElementById('form-compromisso');
+    f.hidden = !f.hidden;
+    btnAdd.textContent = f.hidden ? '➕ Adicionar compromisso neste dia' : 'Fechar';
+    if (!f.hidden) f.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  };
   const fc = document.getElementById('form-compromisso');
   if (fc) aoEnviar(fc, async d => {
     await q(db.from('agenda_servidor').insert({ tipo:'compromisso', titulo:d.titulo, data:agendaDia, hora:d.hora || null, local:d.local || null, texto:d.texto || '' }));
